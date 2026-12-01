@@ -62,12 +62,12 @@ async function renderStory(){
  const {data:post,error}=await client.from("posts").select("id,title,slug,category,content,lang,post_type,image_url,seo_title,seo_description,views,published_at,created_at,intro_content,skip_intro,audio_youtube_url").eq("slug",slug).eq("status","published").neq("post_type","chapter").maybeSingle();
  if(error||!post){console.error("OrangeStories story:",error);host.innerHTML='<div class="empty-state">This story is unavailable or has not been published. <a href="./">Browse published stories</a>.</div>';return}
  let chapters=[];
- if(post.post_type==="chapter"){
-   const result=await client.from("post_chapters").select("id,chapter_number,title,slug,content,status,sort_order,published_at,views").eq("post_id",post.id).eq("status","published").order("sort_order",{ascending:true}).order("chapter_number",{ascending:true});
-   if(result.error){console.error("OrangeStories chapters:",result.error);host.innerHTML='<div class="empty-state">Chapters could not be loaded. Please try again later.</div>';return}
-   chapters=result.data||[];
- } else if(post.content || post.intro_content) {
-   chapters=[{id:post.id,chapter_number:1,title:"Full story",content:post.content||post.intro_content,sort_order:0}];
+ const chapterResult=await client.from("post_chapters").select("id,chapter_number,title,slug,content,status,sort_order,published_at,views").eq("post_id",post.id).eq("status","published").order("sort_order",{ascending:true}).order("chapter_number",{ascending:true});
+ if(chapterResult.error){console.error("OrangeStories chapters:",chapterResult.error);host.innerHTML='<div class="empty-state">Chapters could not be loaded. Please try again later.</div>';return}
+ chapters=chapterResult.data||[];
+ // Older single-part stories may store their full text directly on the parent post.
+ if(!chapters.length && post.content){
+   chapters=[{id:post.id,chapter_number:1,title:"Full story",content:post.content,sort_order:0}];
  }
  const requested=Math.max(1,Number(params.get("chapter")||1));
  const activeIndex=Math.min(chapters.length-1,requested-1);
