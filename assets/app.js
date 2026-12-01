@@ -46,12 +46,11 @@ function renderHome(){
  $("#pagination").querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{page=Number(b.dataset.page);renderHome();$("#latest").scrollIntoView({behavior:"smooth"})}));
 }
 async function loadHome(){
- if(!client){$("#loadStatus").textContent="The reading service is not configured. Please try again later.";return}
+ if(!client){const status=$("#loadStatus");if(status)status.textContent="The reading service is not configured. Please try again later.";return}
  $("#loadStatus").textContent="Loading published stories…";
  const {data,error}=await client.from("posts").select("id,title,slug,status,category,content,lang,post_type,image_url,seo_title,seo_description,views,published_at,created_at,featured,intro_content,skip_intro,audio_youtube_url").eq("status","published").neq("post_type","chapter").order("featured",{ascending:false}).order("published_at",{ascending:false,nullsFirst:false}).order("created_at",{ascending:false});
- if(error){console.error("OrangeStories load posts:",error);$("#loadStatus").textContent="Stories could not be loaded right now. Please refresh in a moment.";return}
- stories=data||[];$("#loadStatus").hidden=stories.length>0;
- if(!stories.length)$("#loadStatus").textContent="No published stories yet. New stories will appear here as soon as they are published.";
+ if(error){console.error("OrangeStories load posts:",error);const status=$("#loadStatus");if(status)status.textContent="Stories could not be loaded right now. Please refresh in a moment.";return}
+ stories=data||[];const status=$("#loadStatus");if(status){status.hidden=stories.length>0;if(!stories.length)status.textContent="No published stories yet. New stories will appear here as soon as they are published.";}
  renderHome();
 }
 function chapterRowsToContent(chapter){return chapter.content||""}
