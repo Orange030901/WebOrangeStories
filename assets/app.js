@@ -50,12 +50,17 @@ async function recordStoryView(post,chapter){
  try{countPost=!sessionStorage.getItem(postKey);countChapter=!!chapterKey&&!sessionStorage.getItem(chapterKey)}
  catch(_){countPost=true;countChapter=!!chapterKey}
  if(!countPost&&!countChapter)return;
- const session_id=getViewSessionId(),events=[];
- if(countPost)events.push({post_id:post.id,event_type:"post",session_id});
- if(countChapter)events.push({post_id:post.id,chapter_id:chapter.id,event_type:"chapter",session_id});
- const {error}=await client.from("story_view_events").insert(events);
- if(error&&error.code!=="23505"){console.error("OrangeStories view tracking:",error);return}
- try{if(countPost)sessionStorage.setItem(postKey,"1");if(countChapter&&chapterKey)sessionStorage.setItem(chapterKey,"1")}catch(_){}
+ const session_id=getViewSessionId();
+ if(countPost){
+  const {error}=await client.from("story_view_events").insert({post_id:post.id,event_type:"post",session_id});
+  if(!error||error.code==="23505"){try{sessionStorage.setItem(postKey,"1")}catch(_){}}
+  else console.error("OrangeStories post view tracking:",error);
+ }
+ if(countChapter){
+  const {error}=await client.from("story_view_events").insert({post_id:post.id,chapter_id:chapter.id,event_type:"chapter",session_id});
+  if(!error||error.code==="23505"){try{sessionStorage.setItem(chapterKey,"1")}catch(_){}}
+  else console.error("OrangeStories chapter view tracking:",error);
+ }
 }
 function initTheme(){
   if(localStorage.getItem("orangestories-theme")==="dark")document.body.classList.add("dark");
