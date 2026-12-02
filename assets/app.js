@@ -108,7 +108,7 @@ async function renderStory(){
  const {data:post,error}=await client.from("posts").select("id,title,slug,category,content,lang,post_type,image_url,seo_title,seo_description,views,published_at,created_at,intro_content,skip_intro,audio_youtube_url").eq("slug",slug).eq("status","published").maybeSingle();
  if(error||!post){console.error("OrangeStories story:",error);host.innerHTML='<div class="empty-state">This story is unavailable or has not been published. <a href="./">Browse published stories</a>.</div>';return}
  let chapters=[];
- const chapterResult=await client.from("post_chapters").select("id,chapter_number,title,slug,content,status,sort_order,published_at,views").eq("post_id",post.id).eq("status","published").order("sort_order",{ascending:true}).order("chapter_number",{ascending:true});
+ const chapterResult=await client.from("post_chapters").select("id,chapter_number,title,slug,content,status,image_url,sort_order,published_at,views").eq("post_id",post.id).eq("status","published").order("sort_order",{ascending:true}).order("chapter_number",{ascending:true});
  if(chapterResult.error){console.error("OrangeStories chapters:",chapterResult.error);host.innerHTML='<div class="empty-state">Chapters could not be loaded. Please try again later.</div>';return}
  chapters=chapterResult.data||[];
  // Older single-part stories may store their full text directly on the parent post.
