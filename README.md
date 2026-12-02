@@ -1,35 +1,33 @@
 # OrangeStories Reader
 
-Static reader website built from the supplied OrangeStories reader starter and connected to the existing OrangeStories Supabase CMS.
+Static reader website hosted on GitHub Pages and connected to the OrangeStories Supabase CMS.
 
 ## Architecture
-- Hosting: GitHub Pages, repository `Orange030901/WebOrangeStories`.
-- Content source: existing Supabase project `lwrvjzaichaowsfhdnma`.
-- Tables: `public.posts`, `public.post_chapters`, and `public.categories`.
-- Public browser access uses the Supabase publishable key only. Never put a Supabase secret or service_role key in this repository.
-- Only rows with `status = 'published'` are fetched. Chapter-based stories show only published chapter rows.
-- The database RLS policies remain the source of truth; draft/trash rows are not exposed to anonymous readers.
+- Hosting: GitHub Pages, repository root on `main`.
+- Content source: Supabase project `lwrvjzaichaowsfhdnma`.
+- Content tables: `public.posts`, `public.post_chapters`, and `public.categories`.
+- Ads: enabled `public.ad_slots` rows managed by the CMS.
+- Reader analytics: `public.story_view_events` records post/chapter views; a database trigger updates aggregate counters.
+- Browser access uses only the public Supabase publishable key. Never commit a service-role key, secret key, password, or OpenAI API key.
 
-## Deploy
-1. In GitHub open Settings → Pages.
-2. Select Deploy from a branch, branch `main`, folder `/(root)`, then Save.
-3. Wait for the Pages deployment and open https://orange030901.github.io/WebOrangeStories/.
-4. The CMS remains at its own address; publish a story in CMS and it will appear on the reader website without copying content.
+## Publishing workflow
+1. Create or edit a parent story in the CMS.
+2. Add chapters where required and publish each chapter.
+3. Publish the parent story.
+4. Confirm the story appears at the public reader URL.
 
-## CMS publishing workflow
-1. Create/save a parent story in the CMS.
-2. For chapter-based stories, add chapters and set each chapter status to Published.
-3. Set the parent story status to Published.
-4. Check the public reader URL. The public reader does not display drafts or trash.
+The reader only requests published parent posts and published chapter rows. Supabase RLS is the actual security boundary.
 
-## Current data status
-At the time of integration, the connected Supabase project contained two parent posts and both were in Trash; there were no chapter rows or categories. Therefore the public reader initially displays an empty-state message until you publish a story.
+## Ads and access control
+The current GitHub reader uses CMS-managed `public.ad_slots`. The separate StoryCore Ads Edition ZIP uses static AdSense / Google Ad Manager identifiers. Do not mix the two integrations without migrating the CMS and reader together.
 
-## Security and limitations
-- Browser config contains only the public publishable key. RLS is enabled on content tables and public SELECT privileges/policies are required for published content.
-- Reader bookmarks and theme preference are stored in local browser storage.
-- The newsletter form is a placeholder and does not collect email addresses.
-- This version does not implement accounts, paid subscriptions, payments, comments or analytics.
-- Content HTML is sanitized with DOMPurify before being rendered.
-- The public story view does not increment view counters; do not grant public UPDATE access just for view tracking. Add a narrow server-side RPC if view counts are needed.
-- Update the Privacy Policy and Terms to match the actual business and legal requirements before monetization.
+A browser-only rewarded-ad chapter lock is not secure paywall access control if the browser can already select published chapter content. Protected chapter delivery requires a server-side Edge Function or equivalent authorization layer. See [docs/READER_SECURITY_AND_ADS.md](docs/READER_SECURITY_AND_ADS.md).
+
+## Limitations
+- Newsletter form is a placeholder and does not collect email addresses.
+- Saved stories and theme preference are stored in local browser storage.
+- Scheduled publishing must be implemented by a trusted server-side scheduler; GitHub Pages cannot run background jobs.
+- Update Privacy Policy and Terms for actual analytics, advertising, consent, cookies, data retention, and business practices.
+
+
+Source validation is run on pull requests before merge.
