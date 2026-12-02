@@ -6,7 +6,7 @@ const cfg = window.ORANGESTORIES_CONFIG || {};
 const client = window.supabase?.createClient && cfg.SUPABASE_URL && cfg.SUPABASE_PUBLISHABLE_KEY
   ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:false,autoRefreshToken:false}})
   : null;
-let stories=[], page=1, perPage=9, activeCategory="all", query="";
+let stories=[], page=1, perPage=9, activeCategory="all", query="", adSlots={};
 const dateLabel = value => value ? new Date(value).toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric"}) : "";
 const plainText = html => {const d=document.createElement("div");d.innerHTML=window.DOMPurify?DOMPurify.sanitize(String(html||""),{ALLOWED_TAGS:["p","br","strong","b","em","i","u","h1","h2","h3","ul","ol","li","blockquote","a"]}):escapeHTML(html);return d.textContent||d.innerText||""};
 const wordCount = value => (plainText(value).trim().match(/\S+/g)||[]).length;
@@ -17,6 +17,34 @@ const safeRichText = value => {
   if(window.DOMPurify)return DOMPurify.sanitize(source,{USE_PROFILES:{html:true},ADD_ATTR:["target","rel"]});
   return "<p>"+escapeHTML(source).replace(/\n/g,"</p><p>")+"</p>";
 };
+async function loadAdSlots(){
+ if(!client){adSlots={};return}
+ const {data,error}=await client.from("ad_slots").select("slot_key,label,ad_code,height_px").eq("enabled",true);
+ if(error){console.warn("OrangeStories ad slots:",error);adSlots={};return}
+ adSlots=Object.fromEntries((data||[]).map(x=>[x.slot_key,x]));
+}
+function mountAdSlots(root=document){
+ root.querySelectorAll("[data-ad-slot]").forEach(node=>{
+  const slot=adSlots[node.dataset.adSlot];
+  if(!slot||!slot.ad_code){node.hidden=true;node.replaceChildren();return}
+  node.hidden=false;node.replaceChildren();
+  const frame=document.createElement("iframe");frame.title=slot.label||"Advertisement";frame.loading="lazy";
+  frame.referrerPolicy="strict-origin-when-cross-origin";frame.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms");
+  frame.style.width="100%";frame.style.height=(Number(slot.height_px)||120)+"px";frame.style.border="0";
+  frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;width:100%;min-height:100%;overflow:hidden}body{display:flex;justify-content:center;align-items:center}</style></head><body>'+String(slot.ad_code)+'</body></html>';
+  node.appendChild(frame);
+ });
+}
+async function recordStoryView(post,chapter){
+ if(!client||!post?.id)return;
+ const postKey="orangestories-view-post:"+post.id, chapterKey=chapter?.id?"orangestories-view-chapter:"+chapter.id:null;
+ let countPost=false,countChapter=false;
+ try{countPost=!sessionStorage.getItem(postKey);countChapter=!!chapterKey&&!sessionStorage.getItem(chapterKey)}catch(_){countPost=true;countChapter=!!chapterKey}
+ if(!countPost&&!countChapter)return;
+ const {error}=await client.rpc("record_story_view",{p_post_id:post.id,p_chapter_id:chapter?.id||null,p_count_post:countPost,p_count_chapter:countChapter});
+ if(error){console.error("OrangeStories view tracking:",error);return}
+ try{if(countPost)sessionStorage.setItem(postKey,"1");if(countChapter&&chapterKey)sessionStorage.setItem(chapterKey,"1")}catch(_){}
+}
 function initTheme(){
   if(localStorage.getItem("orangestories-theme")==="dark")document.body.classList.add("dark");
   $("#themeToggle")?.addEventListener("click",()=>{document.body.classList.toggle("dark");localStorage.setItem("orangestories-theme",document.body.classList.contains("dark")?"dark":"light")});
@@ -40,6 +68,7 @@ function renderHome(){
  const pages=Math.max(1,Math.ceil(filtered.length/perPage));page=Math.min(page,pages);
  const shown=filtered.slice((page-1)*perPage,page*perPage);
  grid.innerHTML=shown.map(card).join("");
+ mountAdSlots(document);
  $("#emptyState").hidden=filtered.length>0;
  $("#pagination").innerHTML=pages>1?Array.from({length:pages},(_,i)=>'<button class="page-btn '+(page===i+1?'active':'')+'" data-page="'+(i+1)+'">'+(i+1)+'</button>').join(""):"";
  $("#categoryPills").querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>{activeCategory=b.dataset.cat;page=1;renderHome()}));
@@ -50,7 +79,7 @@ async function loadHome(){
  const loadStatus=$("#loadStatus");if(loadStatus)loadStatus.textContent="Loading published stories…";
  const {data,error}=await client.from("posts").select("id,title,slug,status,category,content,lang,post_type,image_url,seo_title,seo_description,views,published_at,created_at,featured,intro_content,skip_intro,audio_youtube_url").eq("status","published").order("featured",{ascending:false}).order("published_at",{ascending:false,nullsFirst:false}).order("created_at",{ascending:false});
  if(error){console.error("OrangeStories load posts:",error);const status=$("#loadStatus");if(status)status.textContent="Stories could not be loaded right now. Please refresh in a moment.";return}
- stories=data||[];const status=$("#loadStatus");if(status){status.hidden=stories.length>0;if(!stories.length)status.textContent="No published stories yet. New stories will appear here as soon as they are published.";}
+ stories=data||[];await loadAdSlots();const status=$("#loadStatus");if(status){status.hidden=stories.length>0;if(!stories.length)status.textContent="No published stories yet. New stories will appear here as soon as they are published.";}
  renderHome();
 }
 function chapterRowsToContent(chapter){return chapter.content||""}
@@ -69,9 +98,11 @@ async function renderStory(){
  if(!chapters.length && post.content){
    chapters=[{id:post.id,chapter_number:1,title:"Full story",content:post.content,sort_order:0}];
  }
+ await loadAdSlots();
  const requested=Math.max(1,Number(params.get("chapter")||1));
  const activeIndex=Math.min(chapters.length-1,requested-1);
  const current=chapters[activeIndex];
+ await recordStoryView(post,current&&current.id!==post.id?current:null);
  document.title=(post.seo_title||post.title)+" — OrangeStories";
  const metaDescription=post.seo_description||postExcerpt(post);
  const meta=$('meta[name="description"]');if(meta)meta.content=metaDescription;
@@ -86,11 +117,12 @@ async function renderStory(){
  '<header class="reader-head">'+(post.image_url?'<img class="reader-cover" src="'+escapeHTML(post.image_url)+'" alt="'+escapeHTML(post.title)+'">':"")+
  '<div class="meta">'+escapeHTML(post.category||"Story")+' · '+escapeHTML(dateLabel(post.published_at||post.created_at))+' · '+total+' chapter'+(total===1?"":"s")+'</div><h1>'+escapeHTML(post.title)+'</h1><p>'+escapeHTML(metaDescription)+'</p>'+
  '<div class="reader-tools"><button class="tool-btn" id="saveBtn">'+(saved.includes(post.id)?"♥ Saved":"♡ Save story")+'</button><button class="tool-btn" id="shareBtn">↗ Share</button><button class="tool-btn" id="fontDown">A−</button><button class="tool-btn" id="fontUp">A+</button></div></header>'+
- intro+audio+'<div class="ad-slot" aria-label="Advertisement placement">ADVERTISEMENT</div>'+
+ intro+audio+'<div class="ad-slot" data-ad-slot="story_top"></div>'+
  (total?'<div class="chapter-nav">'+nav("prevChapter","prev","← Previous",activeIndex===0)+'<span class="meta">CHAPTER '+(activeIndex+1)+' OF '+total+'</span>'+nav("nextChapter","next","Next →",activeIndex===total-1)+'</div>':"")+
- '<article class="chapter-text" id="chapterText"><h2>'+escapeHTML(chapterTitle)+'</h2>'+chapterContent+'</article>'+
+ '<article class="chapter-text" id="chapterText"><h2>'+escapeHTML(chapterTitle)+'</h2>'+chapterContent+'</article><div class="ad-slot" data-ad-slot="story_inline"></div>'+
  (total?'<div class="chapter-nav">'+nav("prevBottom","prev","← Previous chapter",activeIndex===0)+nav("nextBottom","next","Next chapter →",activeIndex===total-1)+'</div><section class="toc"><h3>Table of contents</h3><div class="toc-list">'+chapters.map((c,i)=>'<a class="'+(i===activeIndex?'active':'')+'" href="story.html?slug='+encodeURIComponent(post.slug)+'&chapter='+(i+1)+'">Chapter '+(i+1)+' — '+escapeHTML(c.title)+'</a>').join("")+'</div></section>':"")+
- '<div class="ad-slot">ADVERTISEMENT</div><h2 class="more-heading">More stories to explore</h2><div class="story-grid">'+stories.filter(x=>x.id!==post.id).slice(0,3).map(card).join("")+'</div>';
+ '<div class="ad-slot"></div><h2 class="more-heading">More stories to explore</h2><div class="story-grid">'+stories.filter(x=>x.id!==post.id).slice(0,3).map(card).join("")+'</div>';
+ mountAdSlots(host);
  const go=n=>{if(n>=0&&n<total)location.href="story.html?slug="+encodeURIComponent(post.slug)+"&chapter="+(n+1)};
  ["prevChapter","prevBottom"].forEach(id=>$("#"+id)?.addEventListener("click",()=>go(activeIndex-1)));
  ["nextChapter","nextBottom"].forEach(id=>$("#"+id)?.addEventListener("click",()=>go(activeIndex+1)));
