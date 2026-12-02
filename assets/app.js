@@ -130,7 +130,7 @@ async function renderStory(){
  const chapterTitle=current?current.title:"Coming soon";
  const total=chapters.length;
  const nav=(id,dir,label,disabled)=>'<button class="tool-btn" id="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
- host.innerHTML='<div class="breadcrumbs"><a href="./">Home</a> / '+escapeHTML(post.category||"Stories")+' / '+escapeHTML(post.title)+'</div>'+
+ host.innerHTML='<div class="reading-progress" aria-hidden="true"><span id="readingProgressBar"></span></div><div class="breadcrumbs"><a href="./">Home</a> / '+escapeHTML(post.category||"Stories")+' / '+escapeHTML(post.title)+'</div>'+
  '<header class="reader-head">'+(post.image_url?'<img class="reader-cover" src="'+escapeHTML(post.image_url)+'" alt="'+escapeHTML(post.title)+'">':"")+
  '<div class="meta">'+escapeHTML(post.category||"Story")+' · '+escapeHTML(dateLabel(post.published_at||post.created_at))+' · '+total+' chapter'+(total===1?"":"s")+'</div><h1>'+escapeHTML(post.title)+'</h1><p>'+escapeHTML(metaDescription)+'</p>'+
  '<div class="reader-tools"><button class="tool-btn" id="saveBtn">'+(saved.includes(post.id)?"♥ Saved":"♡ Save story")+'</button><button class="tool-btn" id="shareBtn">↗ Share</button><button class="tool-btn" id="fontDown">A−</button><button class="tool-btn" id="fontUp">A+</button></div></header>'+
@@ -138,11 +138,16 @@ async function renderStory(){
  (total?'<div class="chapter-nav">'+nav("prevChapter","prev","← Previous",activeIndex===0)+'<span class="meta">CHAPTER '+(activeIndex+1)+' OF '+total+'</span>'+nav("nextChapter","next","Next →",activeIndex===total-1)+'</div>':"")+
  '<article class="chapter-text" id="chapterText"><h2>'+escapeHTML(chapterTitle)+'</h2>'+chapterContent+'</article><div class="ad-slot" data-ad-slot="story_inline"></div>'+
  (total?'<div class="chapter-nav">'+nav("prevBottom","prev","← Previous chapter",activeIndex===0)+nav("nextBottom","next","Next chapter →",activeIndex===total-1)+'</div><section class="toc"><h3>Table of contents</h3><div class="toc-list">'+chapters.map((c,i)=>'<a class="'+(i===activeIndex?'active':'')+'" href="story.html?slug='+encodeURIComponent(post.slug)+'&chapter='+(i+1)+'">Chapter '+(i+1)+' — '+escapeHTML(c.title)+'</a>').join("")+'</div></section>':"")+
- '<div class="ad-slot" data-ad-slot="story_bottom"></div><h2 class="more-heading">More stories to explore</h2><div class="story-grid">'+stories.filter(x=>x.id!==post.id).slice(0,3).map(card).join("")+'</div>';
+ '<div class="ad-slot" data-ad-slot="story_bottom"></div><h2 class="more-heading">More stories to explore</h2><div class="story-grid">'+stories.filter(x=>x.id!==post.id).slice(0,3).map(card).join("")+'</div>'+
+ (total?'<div class="reader-sticky-nav" role="navigation" aria-label="Chapter navigation"><button class="tool-btn" id="stickyPrev" '+(activeIndex===0?'disabled':'')+'>← Previous</button><span>Chapter '+(activeIndex+1)+' / '+total+'</span><button class="button" id="stickyNext" '+(activeIndex===total-1?'disabled':'')+'>Next chapter →</button></div>':"");
  mountAdSlots(host);
  const go=n=>{if(n>=0&&n<total)location.href="story.html?slug="+encodeURIComponent(post.slug)+"&chapter="+(n+1)};
  ["prevChapter","prevBottom"].forEach(id=>$("#"+id)?.addEventListener("click",()=>go(activeIndex-1)));
- ["nextChapter","nextBottom"].forEach(id=>$("#"+id)?.addEventListener("click",()=>go(activeIndex+1)));
+ ["nextChapter","nextBottom","stickyNext"].forEach(id=>$("#"+id)?.addEventListener("click",()=>go(activeIndex+1)));
+ $("#stickyPrev")?.addEventListener("click",()=>go(activeIndex-1));
+ const progressBar=$("#readingProgressBar");
+ const updateReadingProgress=()=>{if(!progressBar)return;const max=document.documentElement.scrollHeight-window.innerHeight;const value=max>0?Math.min(100,Math.max(0,(window.scrollY/max)*100)):0;progressBar.style.width=value+"%";};
+ window.addEventListener("scroll",updateReadingProgress,{passive:true});updateReadingProgress();
  $("#saveBtn")?.addEventListener("click",()=>{let list=JSON.parse(localStorage.getItem("orangestories-saved")||"[]");list=list.includes(post.id)?list.filter(x=>x!==post.id):[...list,post.id];localStorage.setItem("orangestories-saved",JSON.stringify(list));$("#saveBtn").textContent=list.includes(post.id)?"♥ Saved":"♡ Save story"});
  $("#shareBtn")?.addEventListener("click",async()=>{try{await navigator.share({title:post.title,url:location.href})}catch(e){try{await navigator.clipboard.writeText(location.href);$("#shareBtn").textContent="Link copied"}catch(_){}}});
  let size=19;$("#fontUp")?.addEventListener("click",()=>{size=Math.min(27,size+1);$("#chapterText").style.fontSize=size+"px"});$("#fontDown")?.addEventListener("click",()=>{size=Math.max(15,size-1);$("#chapterText").style.fontSize=size+"px"});
