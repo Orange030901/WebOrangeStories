@@ -35,14 +35,26 @@ function mountAdSlots(root=document){
   node.appendChild(frame);
  });
 }
+function getViewSessionId(){
+ try{
+  let id=sessionStorage.getItem("orangestories-view-session");
+  if(!id){id=crypto.randomUUID();sessionStorage.setItem("orangestories-view-session",id)}
+  return id;
+ }catch(_){return crypto.randomUUID()}
+}
 async function recordStoryView(post,chapter){
  if(!client||!post?.id)return;
- const postKey="orangestories-view-post:"+post.id, chapterKey=chapter?.id?"orangestories-view-chapter:"+chapter.id:null;
+ const postKey="orangestories-view-post:"+post.id;
+ const chapterKey=chapter?.id?"orangestories-view-chapter:"+chapter.id:null;
  let countPost=false,countChapter=false;
- try{countPost=!sessionStorage.getItem(postKey);countChapter=!!chapterKey&&!sessionStorage.getItem(chapterKey)}catch(_){countPost=true;countChapter=!!chapterKey}
+ try{countPost=!sessionStorage.getItem(postKey);countChapter=!!chapterKey&&!sessionStorage.getItem(chapterKey)}
+ catch(_){countPost=true;countChapter=!!chapterKey}
  if(!countPost&&!countChapter)return;
- const {error}=await client.rpc("record_story_view",{p_post_id:post.id,p_chapter_id:chapter?.id||null,p_count_post:countPost,p_count_chapter:countChapter});
- if(error){console.error("OrangeStories view tracking:",error);return}
+ const session_id=getViewSessionId(),events=[];
+ if(countPost)events.push({post_id:post.id,event_type:"post",session_id});
+ if(countChapter)events.push({post_id:post.id,chapter_id:chapter.id,event_type:"chapter",session_id});
+ const {error}=await client.from("story_view_events").insert(events);
+ if(error&&error.code!=="23505"){console.error("OrangeStories view tracking:",error);return}
  try{if(countPost)sessionStorage.setItem(postKey,"1");if(countChapter&&chapterKey)sessionStorage.setItem(chapterKey,"1")}catch(_){}
 }
 function initTheme(){
