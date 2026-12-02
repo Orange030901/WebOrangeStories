@@ -28,3 +28,6 @@ A browser-only rewarded-ad chapter lock is not secure paywall access control if 
 - Saved stories and theme preference are stored in local browser storage.
 - Scheduled publishing must be implemented by a trusted server-side scheduler; GitHub Pages cannot run background jobs.
 - Update Privacy Policy and Terms for actual analytics, advertising, consent, cookies, data retention, and business practices.
+
+
+Source validation is run on pull requests before merge.
