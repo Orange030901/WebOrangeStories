@@ -23,6 +23,31 @@ async function loadAdSlots(){
  if(error){console.warn("OrangeStories ad slots:",error);adSlots={};return}
  adSlots=Object.fromEntries((data||[]).map(x=>[x.slot_key,x]));
 }
+function runAdCode(node,slot,key,{global=false}={}) {
+ if(!node||!slot?.ad_code)return;
+ const target=global?document.body:node;
+ const template=document.createElement("template");
+ template.innerHTML=String(slot.ad_code);
+ const children=[...template.content.childNodes];
+ let scriptIndex=0;
+ for(const child of children){
+  if(child.nodeType!==Node.ELEMENT_NODE||child.tagName!=="SCRIPT"){
+   if(!global)target.appendChild(child.cloneNode(true));
+   continue;
+  }
+  const script=document.createElement("script");
+  for(const attr of [...child.attributes])script.setAttribute(attr.name,attr.value);
+  script.dataset.orangeAd=key+"-"+(scriptIndex++);
+  if(document.querySelector('script[data-orange-ad="'+script.dataset.orangeAd+'"]'))continue;
+  if(child.src){
+   if(!child.hasAttribute("async")&&!child.hasAttribute("defer"))script.async=false;
+   script.src=child.src;
+  }else{
+   script.textContent=child.textContent||"";
+  }
+  target.appendChild(script);
+ }
+}
 function mountAdSlots(root=document){
  root.querySelectorAll("[data-ad-slot]").forEach(node=>{
   const key=node.dataset.adSlot;
@@ -30,28 +55,23 @@ function mountAdSlots(root=document){
   const slot=adSlots[key];
   if(!slot||!slot.ad_code||!slot.enabled){node.hidden=true;node.replaceChildren();return}
   node.hidden=false;node.replaceChildren();
-  const frame=document.createElement("iframe");frame.title=slot.label||"Advertisement";frame.loading="lazy";
-  frame.referrerPolicy="strict-origin-when-cross-origin";frame.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms");
-  frame.style.width="100%";frame.style.height=(Number(slot.height_px)||120)+"px";frame.style.border="0";
-  frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;width:100%;min-height:100%;overflow:hidden}body{display:flex;justify-content:center;align-items:center}</style></head><body>'+String(slot.ad_code)+'</body></html>';
-  node.appendChild(frame);
+  node.style.minHeight=(Number(slot.height_px)||0)+"px";
+  runAdCode(node,slot,key);
  });
 }
 function mountChapterUnlockAd(root=document){
  const node=root.querySelector("#chapterUnlockAd");
  const slot=adSlots.chapter_unlock;
  if(!node||!slot||!slot.enabled||!slot.ad_code){if(node)node.hidden=true;return}
- node.hidden=false;node.replaceChildren();
- const frame=document.createElement("iframe");
- frame.title=slot.label||"Advertisement";frame.loading="lazy";
- frame.referrerPolicy="strict-origin-when-cross-origin";
- frame.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms");
- const h=Math.max(80,Math.min(160,Number(slot.height_px)||100));
- node.style.width="min(320px,100%)";node.style.maxWidth="100%";node.style.height=h+"px";
- frame.style.width="100%";frame.style.height=h+"px";frame.style.border="0";
- frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden}body{display:flex;justify-content:center;align-items:center}</style></head><body>'+String(slot.ad_code)+'</body></html>';
- frame.onerror=()=>{node.dataset.adError="1";console.warn("OrangeStories: chapter unlock ad failed to load")};
- node.appendChild(frame);
+ node.hidden=false;
+ node.replaceChildren();
+ node.style.width="100%";
+ node.style.height="auto";
+ node.style.minHeight="0";
+ node.textContent="Quảng cáo được tài trợ";
+ // Social Bar is designed to float over the page. It must execute in the top
+ // document; placing it in a sandboxed iframe clips its overlay and breaks it.
+ runAdCode(node,slot,"chapter_unlock",{global:true});
 }
 function buildChapterGate(html,key){
  let unlocked=false;try{unlocked=localStorage.getItem("orangestories-chapter-unlocked:"+key)==="1"}catch(_){}
