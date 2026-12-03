@@ -40,15 +40,24 @@ function mountAdSlots(root=document){
 function mountChapterUnlockAd(root=document){
  const node=root.querySelector("#chapterUnlockAd");
  const slot=adSlots.chapter_unlock;
- if(!node||!slot||!slot.enabled){if(node)node.hidden=true;return}
+ if(!node||!slot||!slot.enabled||!slot.ad_code){if(node)node.hidden=true;return}
+ const code=String(slot.ad_code);
+ const key=code.match(/key['"]?\\s*:\\s*['"]([^'"]+)['"]/i)?.[1];
+ const width=Number(code.match(/width['"]?\\s*:\\s*(\\d+)/i)?.[1]||320);
+ const height=Number(code.match(/height['"]?\\s*:\\s*(\\d+)/i)?.[1]||50);
+ const src=code.match(/<script[^>]+src=['"]([^'"]+)['"]/i)?.[1];
+ if(!key||!src){node.hidden=true;console.warn("OrangeStories: chapter unlock ad code is incomplete");return}
+ let parsed;try{parsed=new URL(src)}catch(_){node.hidden=true;return}
+ if(parsed.protocol!=="https:"||parsed.hostname!=="bauval.org"||!parsed.pathname.startsWith("/22/")){
+  node.hidden=true;console.warn("OrangeStories: blocked untrusted chapter ad source");return;
+ }
  node.hidden=false;node.replaceChildren();
- node.style.width="320px";node.style.maxWidth="100%";node.style.height="70px";
+ node.style.width=Math.min(320,width)+"px";node.style.maxWidth="100%";node.style.height=Math.min(80,height+20)+"px";
  const setup=document.createElement("script");
- setup.text="window.atOptions={key:'c85dc5e368e2ba2bacb3db4a1aad3833',format:'iframe',height:50,width:320,params:{}};";
+ setup.text="window.atOptions={key:"+JSON.stringify(key)+",format:'iframe',height:"+height+",width:"+width+",params:{}};";
  document.head.appendChild(setup);
  const script=document.createElement("script");
- script.dataset.cfasync="false";script.async=true;
- script.src="https://bauval.org/22/c85dc5e368e2ba2bacb3db4a1aad3833";
+ script.dataset.cfasync="false";script.async=true;script.src=parsed.href;
  script.onerror=()=>{node.dataset.adError="1";console.warn("Adsterra chapter unlock ad failed to load")};
  node.appendChild(script);
 }
