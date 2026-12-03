@@ -146,7 +146,7 @@ function renderHome(){
  const filtered=stories.filter(s=>(activeCategory==="all"||s.category===activeCategory)&&((s.title+" "+postExcerpt(s)+" "+(s.category||"")).toLowerCase().includes(query)));
  const pages=Math.max(1,Math.ceil(filtered.length/perPage));page=Math.min(page,pages);
  const shown=filtered.slice((page-1)*perPage,page*perPage);
- const cards=shown.map(card);if(page===1&&filtered.length)cards.splice(Math.min(6,cards.length),0,'<div class="ad-slot home-inline-slot" data-ad-slot="home_inline" aria-label="Advertisement"></div>');grid.innerHTML=cards.join("");
+ const cards=shown.map(card);grid.innerHTML=cards.join("");
  mountAdSlots(document);
  $("#emptyState").hidden=filtered.length>0;
  $("#pagination").innerHTML=pages>1?Array.from({length:pages},(_,i)=>'<button class="page-btn '+(page===i+1?'active':'')+'" data-page="'+(i+1)+'">'+(i+1)+'</button>').join(""):"";
