@@ -26,44 +26,21 @@ async function loadAdSlots(){
 function runAdCode(node,slot,key,{global=false}={}) {
  if(!node||!slot?.ad_code)return;
  const target=global?document.body:node;
- const template=document.createElement("template");
- template.innerHTML=String(slot.ad_code);
+ const template=document.createElement("template");template.innerHTML=String(slot.ad_code);
  const children=[...template.content.childNodes];
- if(!global){
-  for(const child of children){
-   if(child.nodeType!==Node.ELEMENT_NODE||child.tagName!=="SCRIPT")target.appendChild(child.cloneNode(true));
-  }
- }
- if(!global&&key!=="chapter_six"&&key!=="home_bottom"){
-  node.hidden=true;node.dataset.adStatus="loading";
-  const show=()=>{
-   const frame=node.querySelector("iframe");
-   if(!frame)return false;
-   node.hidden=false;node.dataset.adStatus="loaded";observer.disconnect();return true;
-  };
-  const observer=new MutationObserver(()=>{
-   const frame=node.querySelector("iframe");
-   if(frame){frame.addEventListener("load",show,{once:true});}
-  });
-  observer.observe(node,{childList:true,subtree:true});
-  window.setTimeout(()=>{if(!show()){node.hidden=true;node.dataset.adStatus="empty";node.replaceChildren();observer.disconnect();}},10000);
- }
- if(!global&&key==="chapter_six"){node.hidden=!node.querySelector("a");node.dataset.adStatus=node.hidden?"empty":"loaded";}
- if(!global&&key==="home_bottom")node.hidden=true;
+ if(!global){children.forEach(child=>{if(child.nodeType!==Node.ELEMENT_NODE||child.tagName!=="SCRIPT")target.appendChild(child.cloneNode(true));});node.hidden=true;node.dataset.adStatus="loading";}
+ const reveal=()=>{if(global)return false;const frame=node.querySelector("iframe");if(!frame)return false;node.hidden=false;node.dataset.adStatus="loaded";return true;};
  window.__orangeAdScriptQueue=window.__orangeAdScriptQueue||Promise.resolve();
  window.__orangeAdScriptQueue=window.__orangeAdScriptQueue.then(async()=>{
-  let scriptIndex=0;
-  for(const child of children){
-   if(child.nodeType!==Node.ELEMENT_NODE||child.tagName!=="SCRIPT")continue;
-   const script=document.createElement("script");
-   for(const attr of [...child.attributes])script.setAttribute(attr.name,attr.value);
-   script.dataset.orangeAd=key+"-"+(scriptIndex++);
-   if(document.querySelector('script[data-orange-ad="'+script.dataset.orangeAd+'"]'))continue;
-   if(child.src){
-    await new Promise(resolve=>{script.onload=resolve;script.onerror=resolve;script.src=child.src;target.appendChild(script);});
-   }else{script.textContent=child.textContent||"";target.appendChild(script);}
+  let n=0;
+  for(const child of children){if(child.nodeType!==Node.ELEMENT_NODE||child.tagName!=="SCRIPT")continue;
+   const script=document.createElement("script");for(const attr of [...child.attributes])script.setAttribute(attr.name,attr.value);
+   script.dataset.orangeAd=key+"-"+(n++);if(document.querySelector('script[data-orange-ad="'+script.dataset.orangeAd+'"]'))continue;
+   if(child.src)await new Promise(resolve=>{let done=false;const finish=()=>{if(done)return;done=true;resolve();};script.onload=finish;script.onerror=finish;script.src=child.src;target.appendChild(script);window.setTimeout(finish,8000);});
+   else{script.textContent=child.textContent||"";target.appendChild(script);}
   }
- }).catch(error=>console.warn("OrangeStories ad loader:",error));
+  if(!global){const started=Date.now();const check=()=>{if(!node.isConnected)return;if(reveal())return;if(Date.now()-started>=10000){node.hidden=true;node.dataset.adStatus="empty";node.replaceChildren();return;}window.setTimeout(check,150);};window.setTimeout(check,150);}
+ }).catch(error=>{console.warn("OrangeStories ad loader:",error);if(!global){node.hidden=true;node.dataset.adStatus="error";node.replaceChildren();}});
 }
 function mountAdSlots(root=document){
  root.querySelectorAll("[data-ad-slot]").forEach(node=>{
@@ -90,6 +67,15 @@ function mountChapterUnlockAd(root=document){
  // Social Bar is designed to float over the page. It must execute in the top
  // document; placing it in a sandboxed iframe clips its overlay and breaks it.
  runAdCode(node,slot,"chapter_unlock",{global:true});
+}
+function insertChapterAdMarker(html,ratio,slotKey){
+ const root=document.createElement("div");root.innerHTML=html;
+ const blocks=[...root.querySelectorAll("p,blockquote,h2,h3,h4,ul,ol")].filter(el=>el.textContent.trim());
+ const total=blocks.reduce((sum,el)=>sum+el.textContent.length,0);if(total<300||!blocks.length)return root.innerHTML;
+ const target=total*ratio;let seen=0,anchor=null;
+ for(const block of blocks){seen+=block.textContent.length;if(seen>=target){anchor=block;break;}}
+ if(anchor){const marker=document.createElement("div");marker.className="ad-slot chapter-inline-ad";marker.dataset.adSlot=slotKey;marker.setAttribute("aria-label","Advertisement");anchor.insertAdjacentElement("afterend",marker);}
+ return root.innerHTML;
 }
 function buildChapterGate(html,key){
  let unlocked=false;try{unlocked=localStorage.getItem("orangestories-chapter-unlocked:"+key)==="1"}catch(_){}
@@ -121,9 +107,8 @@ function buildChapterGate(html,key){
  visibleWrap.appendChild(firstRange.cloneContents());lockedWrap.appendChild(secondRange.cloneContents());
  const visible=visibleWrap.innerHTML,locked=lockedWrap.innerHTML;
  if(!locked.trim())return html;
- const inlineAd='<div class="ad-slot chapter-inline-ad" data-ad-slot="story_inline" aria-label="Advertisement"></div>';
- if(unlocked)return visible+inlineAd+locked;
- return visible+inlineAd+
+ if(unlocked)return visible+locked;
+ return visible+
   '<section class="chapter-gate" data-gate-key="'+escapeHTML(key)+'"><div class="chapter-gate-blurred">'+locked+'</div><div class="chapter-gate-shade"><span class="chapter-gate-lock">🔒</span><strong>40% nội dung đã đọc</strong><small>Mở khóa để tiếp tục chương này</small></div></section>'+
   '<div class="chapter-gate-bar" id="chapterGateBar"><div class="chapter-gate-icon">🔒</div><div class="chapter-gate-copy"><strong>Đã đọc 40% chương</strong><small id="chapterGateMessage">Mở khóa để đọc tiếp.</small></div><button type="button" class="chapter-gate-button" id="chapterGateStart">Mở khóa</button></div>';
 }
@@ -244,7 +229,7 @@ async function renderStory(){
  const audio=post.audio_youtube_url?'<p class="audio-note"><a href="'+escapeHTML(post.audio_youtube_url)+'" target="_blank" rel="noopener noreferrer">Listen to the story audio ↗</a></p>':"";
  const rawChapterContent=current?safeRichText(chapterRowsToContent(current)):"<p>Chapters will be available soon. Please check back later.</p>";
  const chapterGateKey=post.id+":"+(current?.id||activeIndex+1);
- const chapterContent=buildChapterGate(rawChapterContent,chapterGateKey);
+ const chapterContent=buildChapterGate(insertChapterAdMarker(rawChapterContent,0.30,"story_inline"),chapterGateKey);
  const chapterTitle=current?current.title:"Coming soon";
  const total=chapters.length;
  const nav=(id,dir,label,disabled)=>'<button class="tool-btn" id="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
