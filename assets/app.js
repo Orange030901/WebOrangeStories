@@ -170,7 +170,7 @@ function renderHome(){
  const filtered=stories.filter(s=>(activeCategory==="all"||s.category===activeCategory)&&((s.title+" "+postExcerpt(s)+" "+(s.category||"")).toLowerCase().includes(query)));
  const pages=Math.max(1,Math.ceil(filtered.length/perPage));page=Math.min(page,pages);
  const shown=filtered.slice((page-1)*perPage,page*perPage);
- grid.innerHTML=shown.map(card).join("");
+ const cards=shown.map(card);if(page===1&&filtered.length)cards.splice(Math.min(6,cards.length),0,'<div class="ad-slot home-inline-slot" data-ad-slot="home_inline" aria-label="Advertisement"></div>');grid.innerHTML=cards.join("");
  mountAdSlots(document);
  $("#emptyState").hidden=filtered.length>0;
  $("#pagination").innerHTML=pages>1?Array.from({length:pages},(_,i)=>'<button class="page-btn '+(page===i+1?'active':'')+'" data-page="'+(i+1)+'">'+(i+1)+'</button>').join(""):"";
@@ -222,7 +222,7 @@ async function renderStory(){
  '<header class="reader-head">'+(post.image_url?'<img class="reader-cover" src="'+escapeHTML(post.image_url)+'" alt="'+escapeHTML(post.title)+'">':"")+
  '<div class="meta">'+escapeHTML(post.category||"Story")+' · '+escapeHTML(dateLabel(post.published_at||post.created_at))+' · '+total+' chapter'+(total===1?"":"s")+'</div><h1>'+escapeHTML(post.title)+'</h1><p>'+escapeHTML(metaDescription)+'</p>'+
  '<div class="reader-tools"><button class="tool-btn" id="saveBtn">'+(saved.includes(post.id)?"♥ Saved":"♡ Save story")+'</button><button class="tool-btn" id="shareBtn">↗ Share</button><button class="tool-btn" id="fontDown">A−</button><button class="tool-btn" id="fontUp">A+</button></div></header>'+
- intro+audio+'<div class="reader-layout"><section class="reader-main">'+
+ intro+audio+'<div class="reader-layout"><section class="reader-main"><div class="ad-slot" data-ad-slot="story_top" aria-label="Advertisement"></div>'+
  (total?'<div class="chapter-nav">'+nav("prevChapter","prev","← Previous",activeIndex===0)+'<span class="meta">CHAPTER '+(activeIndex+1)+' OF '+total+'</span>'+nav("nextChapter","next","Next →",activeIndex===total-1)+'</div>':"")+
  '<article class="chapter-text" id="chapterText">'+(current&&current.image_url?'<img class="chapter-lead-image" src="'+escapeHTML(current.image_url)+'" alt="'+escapeHTML(chapterTitle)+'" loading="eager">':"")+'<h2>'+escapeHTML(chapterTitle)+'</h2>'+chapterContent+'</article>'+
  (total?'<div class="chapter-nav chapter-nav-bottom">'+nav("prevBottom","prev","← Previous chapter",activeIndex===0)+nav("nextBottom","next","Next chapter →",activeIndex===total-1)+'</div>':"")+
