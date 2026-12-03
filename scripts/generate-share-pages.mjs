@@ -36,9 +36,8 @@ for(const post of posts){
 <meta property="og:type" content="article"><meta property="og:site_name" content="OrangeStories">
 <meta property="og:url" content="${esc(pageUrl)}"><meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-${safeImage?`<meta property="og:image" content="${esc(safeImage)}"><meta property="og:image:secure_url" content="${esc(safeImage)}"><meta property="og:image:alt" content="${esc(title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(safeImage)}">`:'<meta name="twitter:card" content="summary">'}
+${safeImage?`<meta property="og:image" content="${esc(safeImage)}"><meta property="og:image:secure_url" content="${esc(safeImage)}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="${esc(title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(safeImage)}">`:'<meta name="twitter:card" content="summary">'}
 <meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}">
-<meta http-equiv="refresh" content="0;url=${esc(target)}">
 <script>const shareTarget=new URL(${JSON.stringify(target)});const chapter=new URLSearchParams(location.search).get("chapter");if(chapter&&/^[1-9][0-9]*$/.test(chapter))shareTarget.searchParams.set("chapter",chapter);location.replace(shareTarget.href);</script>
 </head><body><p>Opening <a href="${esc(target)}">${esc(title)}</a>…</p></body></html>`;
  await fs.writeFile(path.join(dir,"index.html"),html,"utf8");
