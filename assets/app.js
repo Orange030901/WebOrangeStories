@@ -54,9 +54,12 @@ function mountAdSlots(root=document){
   if(key==="chapter_unlock")return;
   const slot=adSlots[key];
   if(!slot||!slot.ad_code||!slot.enabled){node.hidden=true;node.replaceChildren();return}
-  node.hidden=false;node.replaceChildren();
+  node.hidden=false;
+  if(key==="home_bottom"&&window.__orangePopunderLoaded)return;
+  node.replaceChildren();
   node.style.minHeight=(Number(slot.height_px)||0)+"px";
   runAdCode(node,slot,key);
+  if(key==="home_bottom")window.__orangePopunderLoaded=true;
  });
 }
 function mountChapterUnlockAd(root=document){
@@ -190,10 +193,11 @@ function renderHome(){
 }
 async function loadHome(){
  if(!client){const status=$("#loadStatus");if(status)status.textContent="The reading service is not configured. Please try again later.";return}
+ await loadAdSlots();mountAdSlots(document);
  const loadStatus=$("#loadStatus");if(loadStatus)loadStatus.textContent="Loading published stories…";
  const {data,error}=await client.from("posts").select("id,title,slug,status,category,content,lang,post_type,image_url,seo_title,seo_description,views,published_at,created_at,featured,intro_content,skip_intro,audio_youtube_url").eq("status","published").order("featured",{ascending:false}).order("published_at",{ascending:false,nullsFirst:false}).order("created_at",{ascending:false});
  if(error){console.error("OrangeStories load posts:",error);const status=$("#loadStatus");if(status)status.textContent="Stories could not be loaded right now. Please refresh in a moment.";return}
- stories=data||[];await loadAdSlots();const status=$("#loadStatus");if(status){status.hidden=stories.length>0;if(!stories.length)status.textContent="No published stories yet. New stories will appear here as soon as they are published.";}
+ stories=data||[];const status=$("#loadStatus");if(status){status.hidden=stories.length>0;if(!stories.length)status.textContent="No published stories yet. New stories will appear here as soon as they are published.";}
  renderHome();
 }
 function chapterRowsToContent(chapter){return chapter.content||""}
