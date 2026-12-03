@@ -127,6 +127,7 @@ function initTheme(){
 }
 function initMenu(){$("#menuToggle")?.addEventListener("click",()=>$("#mainNav")?.classList.toggle("open"))}
 function initCommon(){$("#year")&&($("#year").textContent=new Date().getFullYear());initTheme();initMenu()}
+function makeShareSlug(slug){if(slug.length<=180)return slug;let h=2166136261;for(let i=0;i<slug.length;i++){h^=slug.charCodeAt(i);h=Math.imul(h,16777619)}return slug.slice(0,160)+"-"+(h>>>0).toString(36)}
 function postExcerpt(post){return post.seo_description || plainText(post.intro_content || post.content || "").slice(0,180)}
 function cover(post){return post.image_url ? '<img loading="lazy" src="'+escapeHTML(post.image_url)+'" alt="'+escapeHTML(post.title)+'">' : '<span class="cover-symbol">'+(post.lang==="VI"?"✦":"✧")+'</span>'}
 function card(post){
