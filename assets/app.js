@@ -96,10 +96,11 @@ function runAdCode(node,slot,key,{global=false}={}){
   window.setTimeout(poll,250);
  }).catch(error=>{console.warn("OrangeStories ad loader:",error);finish("error");});
 }
-function observeLazyAd(node,key,slot){if(node.dataset.adObserved)return;node.dataset.adObserved="1";const start=()=>{if(node.dataset.adStarted)return;node.dataset.adStarted="1";runAdCode(node,slot,key);};if(!("IntersectionObserver" in window)){start();return;}const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();start();}},{rootMargin:"300px 0px",threshold:0});observer.observe(node);}
-function armHomePopunder(node,slot){if(window.__orangePopunderArmed)return;window.__orangePopunderArmed=true;const activate=()=>{if(window.__orangePopunderLoaded||!node.isConnected)return;window.__orangePopunderLoaded=true;["pointerdown","touchstart","keydown"].forEach(t=>document.removeEventListener(t,activate,true));runAdCode(node,slot,"home_bottom",{global:true});};["pointerdown","touchstart","keydown"].forEach(t=>document.addEventListener(t,activate,{once:true,capture:true,passive:true}));}
-function mountAdSlots(root=document){root.querySelectorAll("[data-ad-slot]").forEach(node=>{const key=node.dataset.adSlot;if(key==="chapter_unlock")return;const slot=adSlots[key];if(!slot||!slot.ad_code||!slot.enabled){node.hidden=true;node.replaceChildren();return;}if(node.dataset.adMounted)return;node.dataset.adMounted="1";node.replaceChildren();node.style.minHeight="0";if(key==="home_bottom"){node.hidden=true;armHomePopunder(node,slot);return;}if(key==="story_inline"||key==="story_sidebar_160"||key==="home_inline"){observeLazyAd(node,key,slot);return;}node.hidden=key!=="chapter_six";runAdCode(node,slot,key);});}
-function mountChapterUnlockAd(){const slot=adSlots.chapter_unlock;if(!slot||!slot.enabled||!slot.ad_code)return;let pending=false;try{pending=sessionStorage.getItem("orange-social-next")==="1";if(pending)sessionStorage.removeItem("orange-social-next");}catch(_){}if(pending&&!window.__orangeNextSocialTriggered){window.__orangeNextSocialTriggered=true;window.setTimeout(()=>runAdCode(document.body,slot,"chapter_unlock_next",{global:true}),350);}}
+function observeLazyAd(node,key,slot){if(node.dataset.adObserved)return;node.dataset.adObserved="1";const start=()=>{if(node.dataset.adStarted)return;node.dataset.adStarted="1";runAdCode(node,slot,key);};if(!("IntersectionObserver" in window)){start();return;}const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();start();}},{rootMargin:"500px 0px",threshold:0});observer.observe(node);}
+function armHomePopunder(node,slot){if(window.__orangePopunderArmed)return;window.__orangePopunderArmed=true;const activate=e=>{if(window.__orangePopunderLoaded||!node.isConnected)return;const target=e.target?.closest?.(".story-card a, .hero .button");if(!target)return;window.__orangePopunderLoaded=true;document.removeEventListener("click",activate,true);runAdCode(node,slot,"home_bottom",{global:true});};document.addEventListener("click",activate,true);}
+function mountAdSlots(root=document){root.querySelectorAll("[data-ad-slot]").forEach(node=>{const key=node.dataset.adSlot;if(key==="chapter_unlock")return;const slot=adSlots[key];if(!slot||!slot.ad_code||!slot.enabled){node.hidden=true;node.replaceChildren();return;}if(node.dataset.adMounted)return;node.dataset.adMounted="1";node.replaceChildren();node.style.minHeight="0";if((key==="home_top"&&window.matchMedia("(max-width:760px)").matches)||(key==="story_sidebar_160"&&window.matchMedia("(max-width:1180px)").matches)){node.hidden=true;return;}if(key==="home_bottom"){node.hidden=true;armHomePopunder(node,slot);return;}if(key==="story_inline"||key==="story_sidebar_160"||key==="home_inline"){observeLazyAd(node,key,slot);return;}node.hidden=key!=="chapter_six";runAdCode(node,slot,key);});}
+function triggerSocialBar(slot){if(!slot?.enabled||!slot.ad_code)return;let last=0;try{last=Number(sessionStorage.getItem("orange-global-ad-last")||0)}catch(_){}if(Date.now()-last<15*60*1000)return;try{sessionStorage.setItem("orange-global-ad-last",String(Date.now()))}catch(_){}window.setTimeout(()=>runAdCode(document.body,slot,"chapter_unlock",{global:true}),250);}
+function mountChapterUnlockAd(){const slot=adSlots.chapter_unlock;if(!slot||!slot.enabled||!slot.ad_code)return;let pending=false;try{pending=sessionStorage.getItem("orange-social-next")==="1";if(pending)sessionStorage.removeItem("orange-social-next");}catch(_){}if(pending&&!window.__orangeNextSocialTriggered){window.__orangeNextSocialTriggered=true;triggerSocialBar(slot);}}
 function insertChapterAdMarker(html,ratio,slotKey){
  const root=document.createElement("div");root.innerHTML=html;
  const blocks=[...root.querySelectorAll("p,blockquote,h2,h3,h4,ul,ol")].filter(el=>el.textContent.trim());
@@ -157,10 +158,7 @@ function attachChapterGate(root){
   gate.querySelector(".chapter-gate-blurred")?.classList.add("is-unlocked");
   const slot=adSlots.chapter_unlock;let last=0;
   try{last=Number(sessionStorage.getItem("orange-social-unlock-last")||0)}catch(_){}
-  if(slot?.enabled&&slot.ad_code&&Date.now()-last>10*60*1000){
-   try{sessionStorage.setItem("orange-social-unlock-last",String(Date.now()))}catch(_){}
-   window.setTimeout(()=>runAdCode(document.body,slot,"chapter_unlock",{global:true}),250);
-  }
+  if(slot?.enabled&&slot.ad_code)triggerSocialBar(slot);
  });
 }
 
@@ -215,6 +213,7 @@ function renderHome(){
  const pages=Math.max(1,Math.ceil(filtered.length/perPage));page=Math.min(page,pages);
  const shown=filtered.slice((page-1)*perPage,page*perPage);
  const cards=shown.map(card);grid.innerHTML=cards.join("");
+ if(cards.length>=4){const marker=document.createElement("div");marker.className="ad-slot home-inline-slot";marker.dataset.adSlot="home_inline";marker.setAttribute("aria-label","Advertisement");const after=Math.min(5,cards.length-2);grid.children[after]?.insertAdjacentElement("afterend",marker);}
  mountAdSlots(document);
  $("#emptyState").hidden=filtered.length>0;
  $("#pagination").innerHTML=pages>1?Array.from({length:pages},(_,i)=>'<button class="page-btn '+(page===i+1?'active':'')+'" data-page="'+(i+1)+'">'+(i+1)+'</button>').join(""):"";
