@@ -65,14 +65,33 @@ function mountChapterUnlockAd(root=document){
 function buildChapterGate(html,key){
  let unlocked=false;try{unlocked=localStorage.getItem("orangestories-chapter-unlocked:"+key)==="1"}catch(_){}
  const parsed=document.createElement("div");parsed.innerHTML=html;
- const blocks=Array.from(parsed.children);if(blocks.length<2)return html;
- const totalChars=blocks.reduce((n,x)=>n+(x.textContent||"").trim().length,0);
- const target=totalChars*.40;let seen=0,cut=1;
- for(let i=0;i<blocks.length-1;i++){seen+=(blocks[i].textContent||"").trim().length;cut=i+1;if(seen>=target)break}
- cut=Math.max(1,Math.min(cut,blocks.length-1));
- const visible=blocks.slice(0,cut).map(n=>n.outerHTML).join("");
- const locked=blocks.slice(cut).map(n=>n.outerHTML).join("");
- if(!locked)return html;
+ // Split by text position rather than top-level HTML elements. This also gates
+ // chapters stored as one long paragraph or one wrapper element.
+ const walker=document.createTreeWalker(parsed,NodeFilter.SHOW_TEXT);
+ const textNodes=[];let totalChars=0,node;
+ while((node=walker.nextNode())){if(node.nodeValue){textNodes.push(node);totalChars+=node.nodeValue.length}}
+ if(totalChars<2||textNodes.length===0)return html;
+ const target=Math.max(1,Math.floor(totalChars*.40));
+ let seen=0,boundaryNode=null,boundaryOffset=0;
+ for(const textNode of textNodes){
+  const length=textNode.nodeValue.length;
+  if(seen+length>=target){boundaryNode=textNode;boundaryOffset=target-seen;break}
+  seen+=length;
+ }
+ if(!boundaryNode)return html;
+ // Prefer a nearby word boundary so the 40% cut never chops a word in half.
+ const nextSpace=boundaryNode.nodeValue.slice(boundaryOffset).search(/\\s/);
+ if(nextSpace>=0&&nextSpace<80)boundaryOffset+=nextSpace+1;
+ const firstRange=document.createRange();
+ firstRange.setStart(textNodes[0],0);firstRange.setEnd(boundaryNode,boundaryOffset);
+ const secondRange=document.createRange();
+ secondRange.setStart(boundaryNode,boundaryOffset);
+ const lastNode=textNodes[textNodes.length-1];
+ secondRange.setEnd(lastNode,lastNode.nodeValue.length);
+ const visibleWrap=document.createElement("div"),lockedWrap=document.createElement("div");
+ visibleWrap.appendChild(firstRange.cloneContents());lockedWrap.appendChild(secondRange.cloneContents());
+ const visible=visibleWrap.innerHTML,locked=lockedWrap.innerHTML;
+ if(!locked.trim())return html;
  const inlineAd='<div class="ad-slot chapter-inline-ad" data-ad-slot="story_inline" aria-label="Advertisement"></div>';
  if(unlocked)return visible+inlineAd+locked;
  return visible+inlineAd+
