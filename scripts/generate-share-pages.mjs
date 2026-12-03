@@ -13,13 +13,15 @@ const posts=await response.json();
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const plain=value=>String(value??"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/\s+/g," ").trim();
 const base="https://orange030901.github.io/WebOrangeStories";
+const shareSlug=slug=>{if(slug.length<=180)return slug;let h=2166136261;for(let i=0;i<slug.length;i++){h^=slug.charCodeAt(i);h=Math.imul(h,16777619)}return slug.slice(0,160)+"-"+(h>>>0).toString(36)};
 const generated=new Set();
 for(const post of posts){
  const slug=String(post.slug||"");
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) continue;
- const dir=path.join(ROOT,"s",slug);
+ const routeSlug=shareSlug(slug);
+ const dir=path.join(ROOT,"s",routeSlug);
  await fs.mkdir(dir,{recursive:true});
- const pageUrl=base+"/s/"+encodeURIComponent(slug)+"/";
+ const pageUrl=base+"/s/"+encodeURIComponent(routeSlug)+"/";
  const target=base+"/story.html?slug="+encodeURIComponent(slug);
  const title=post.seo_title||post.title||"OrangeStories";
  const description=(post.seo_description||plain(post.intro_content||post.content).slice(0,220)||"Read this story on OrangeStories.").slice(0,300);
