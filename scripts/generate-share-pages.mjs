@@ -41,7 +41,7 @@ ${safeImage?`<meta property="og:image" content="${esc(safeImage)}"><meta propert
 <script>const shareTarget=new URL(${JSON.stringify(target)});const chapter=new URLSearchParams(location.search).get("chapter");if(chapter&&/^[1-9][0-9]*$/.test(chapter))shareTarget.searchParams.set("chapter",chapter);location.replace(shareTarget.href);</script>
 </head><body><p>Opening <a href="${esc(target)}">${esc(title)}</a>…</p></body></html>`;
  await fs.writeFile(path.join(dir,"index.html"),html,"utf8");
- generated.add(slug);
+ generated.add(routeSlug);
 }
 const shareRoot=path.join(ROOT,"s");
 await fs.mkdir(shareRoot,{recursive:true});
