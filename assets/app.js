@@ -63,19 +63,20 @@ function mountChapterUnlockAd(root=document){
 }
 
 function buildChapterGate(html,key){
- try{
-  if(localStorage.getItem("orangestories-chapter-unlocked:"+key)==="1")return html;
- }catch(_){}
+ try{if(localStorage.getItem("orangestories-chapter-unlocked:"+key)==="1")return html}catch(_){}
  const parsed=document.createElement("div");parsed.innerHTML=html;
- const blocks=Array.from(parsed.children);
- if(blocks.length<2)return html;
- const visibleCount=Math.max(1,Math.ceil(blocks.length*0.35));
- const visible=blocks.slice(0,visibleCount).map(n=>n.outerHTML).join("");
- const locked=blocks.slice(visibleCount).map(n=>n.outerHTML).join("");
+ const blocks=Array.from(parsed.children);if(blocks.length<2)return html;
+ const totalChars=blocks.reduce((n,x)=>n+(x.textContent||"").trim().length,0);
+ const target=totalChars*.40;let seen=0,cut=1;
+ for(let i=0;i<blocks.length-1;i++){seen+=(blocks[i].textContent||"").trim().length;cut=i+1;if(seen>=target)break}
+ cut=Math.max(1,Math.min(cut,blocks.length-1));
+ const visible=blocks.slice(0,cut).map(n=>n.outerHTML).join("");
+ const locked=blocks.slice(cut).map(n=>n.outerHTML).join("");
  if(!locked)return html;
  return visible+
-  '<section class="chapter-gate" data-gate-key="'+escapeHTML(key)+'"><div class="chapter-gate-blurred">'+locked+'</div><div class="chapter-gate-shade"><span class="chapter-gate-lock">🔒</span><strong>Phần còn lại của chương đang khóa</strong><small>Hiển thị quảng cáo ngắn để tiếp tục đọc</small></div></section>'+
-  '<div class="chapter-gate-bar" id="chapterGateBar"><div class="chapter-gate-icon">🔒</div><div class="chapter-gate-copy"><strong>Phần còn lại của chương đang khóa</strong><small id="chapterGateMessage">Quảng cáo hiển thị ở phía trên. Không cần nhấp vào quảng cáo để mở khóa.</small></div><div class="chapter-unlock-ad" id="chapterUnlockAd" aria-label="Quảng cáo"></div><button type="button" class="chapter-gate-button" id="chapterGateStart">Mở khóa</button></div>';
+  '<div class="ad-slot chapter-inline-ad" data-ad-slot="story_inline" aria-label="Advertisement"></div>'+
+  '<section class="chapter-gate" data-gate-key="'+escapeHTML(key)+'"><div class="chapter-gate-blurred">'+locked+'</div><div class="chapter-gate-shade"><span class="chapter-gate-lock">🔒</span><strong>40% nội dung đã đọc</strong><small>Mở khóa để tiếp tục chương này</small></div></section>'+
+  '<div class="chapter-gate-bar" id="chapterGateBar"><div class="chapter-gate-icon">🔒</div><div class="chapter-gate-copy"><strong>Đã đọc 40% chương</strong><small id="chapterGateMessage">Mở khóa để đọc tiếp. Không cần nhấp vào quảng cáo.</small></div><div class="chapter-unlock-ad" id="chapterUnlockAd" aria-label="Advertisement"></div><button type="button" class="chapter-gate-button" id="chapterGateStart">Mở khóa</button></div>';
 }
 function attachChapterGate(root){
  const gate=root.querySelector(".chapter-gate");if(!gate)return;
@@ -193,7 +194,7 @@ async function renderStory(){
  const audio=post.audio_youtube_url?'<p class="audio-note"><a href="'+escapeHTML(post.audio_youtube_url)+'" target="_blank" rel="noopener noreferrer">Listen to the story audio ↗</a></p>':"";
  const rawChapterContent=current?safeRichText(chapterRowsToContent(current)):"<p>Chapters will be available soon. Please check back later.</p>";
  const chapterGateKey=post.id+":"+(current?.id||activeIndex+1);
- const chapterContent=activeIndex>0?buildChapterGate(rawChapterContent,chapterGateKey):rawChapterContent;
+ const chapterContent=buildChapterGate(rawChapterContent,chapterGateKey);
  const chapterTitle=current?current.title:"Coming soon";
  const total=chapters.length;
  const nav=(id,dir,label,disabled)=>'<button class="tool-btn" id="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
