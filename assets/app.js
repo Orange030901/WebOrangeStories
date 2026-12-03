@@ -23,51 +23,13 @@ async function loadAdSlots(){
  if(error){console.warn("OrangeStories ad slots:",error);adSlots={};return}
  adSlots=Object.fromEntries((data||[]).map(x=>[x.slot_key,x]));
 }
-function runAdCode(node,slot,key,{global=false}={}) {
- if(!node||!slot?.ad_code)return;
- const target=global?document.body:node;
- const template=document.createElement("template");template.innerHTML=String(slot.ad_code);
- const children=[...template.content.childNodes];
- if(!global){children.forEach(child=>{if(child.nodeType!==Node.ELEMENT_NODE||child.tagName!=="SCRIPT")target.appendChild(child.cloneNode(true));});node.hidden=true;node.dataset.adStatus="loading";}
- const reveal=()=>{if(global)return false;const frame=node.querySelector("iframe");if(!frame)return false;node.hidden=false;node.dataset.adStatus="loaded";return true;};
- window.__orangeAdScriptQueue=window.__orangeAdScriptQueue||Promise.resolve();
- window.__orangeAdScriptQueue=window.__orangeAdScriptQueue.then(async()=>{
-  let n=0;
-  for(const child of children){if(child.nodeType!==Node.ELEMENT_NODE||child.tagName!=="SCRIPT")continue;
-   const script=document.createElement("script");for(const attr of [...child.attributes])script.setAttribute(attr.name,attr.value);
-   script.dataset.orangeAd=key+"-"+(n++);if(document.querySelector('script[data-orange-ad="'+script.dataset.orangeAd+'"]'))continue;
-   if(child.src)await new Promise(resolve=>{let done=false;const finish=()=>{if(done)return;done=true;resolve();};script.onload=finish;script.onerror=finish;script.src=child.src;target.appendChild(script);window.setTimeout(finish,8000);});
-   else{script.textContent=child.textContent||"";target.appendChild(script);}
-  }
-  if(!global){const started=Date.now();const check=()=>{if(!node.isConnected)return;if(reveal())return;if(Date.now()-started>=10000){node.hidden=true;node.dataset.adStatus="empty";node.replaceChildren();return;}window.setTimeout(check,150);};window.setTimeout(check,150);}
- }).catch(error=>{console.warn("OrangeStories ad loader:",error);if(!global){node.hidden=true;node.dataset.adStatus="error";node.replaceChildren();}});
-}
-function mountAdSlots(root=document){
- root.querySelectorAll("[data-ad-slot]").forEach(node=>{
-  const key=node.dataset.adSlot;
-  if(key==="chapter_unlock")return;
-  const slot=adSlots[key];
-  if(!slot||!slot.ad_code||!slot.enabled){node.hidden=true;node.replaceChildren();return}
-  if(key==="home_bottom"&&window.__orangePopunderLoaded)return;
-  node.replaceChildren();node.hidden=key!=="chapter_six";node.style.minHeight="0";
-  runAdCode(node,slot,key);
-  if(key==="home_bottom")window.__orangePopunderLoaded=true;
- });
-}
-function mountChapterUnlockAd(root=document){
- const node=root.querySelector("#chapterUnlockAd");
- const slot=adSlots.chapter_unlock;
- if(!node||!slot||!slot.enabled||!slot.ad_code){if(node)node.hidden=true;return}
- node.hidden=false;
- node.replaceChildren();
- node.style.width="100%";
- node.style.height="auto";
- node.style.minHeight="0";
- node.textContent="Quảng cáo được tài trợ";
- // Social Bar is designed to float over the page. It must execute in the top
- // document; placing it in a sandboxed iframe clips its overlay and breaks it.
- runAdCode(node,slot,"chapter_unlock",{global:true});
-}
+function recordAdMetric(key,type){try{const k="orange-ad-metrics-v1",all=JSON.parse(localStorage.getItem(k)||"{}");all[key]=all[key]||{requested:0,loaded:0,viewable:0,empty:0,error:0,lastAt:null};all[key][type]=(all[key][type]||0)+1;all[key].lastAt=new Date().toISOString();localStorage.setItem(k,JSON.stringify(all));window.dispatchEvent(new CustomEvent("orange:ad-metric",{detail:{slot:key,type}}));}catch(_){}}
+function watchAdViewability(node,key){if(!node||node.dataset.viewabilityWatch)return;node.dataset.viewabilityWatch="1";if(!("IntersectionObserver" in window))return;let timer=null,seen=false;const observer=new IntersectionObserver(entries=>{const e=entries[0],visible=!!e&&e.isIntersecting&&e.intersectionRatio>=.5;if(visible&&!seen&&!timer){timer=window.setTimeout(()=>{timer=null;const r=node.getBoundingClientRect(),vh=Math.min(r.bottom,window.innerHeight)-Math.max(0,r.top);if(r.width>0&&vh/Math.max(1,r.height)>=.5){seen=true;recordAdMetric(key,"viewable");node.dataset.adViewable="1";observer.disconnect();}},1000);}else if(!visible&&timer){clearTimeout(timer);timer=null;}},{threshold:[0,.5,1]});observer.observe(node);}
+function runAdCode(node,slot,key,{global=false}={}){if(!node||!slot?.ad_code)return;const target=global?document.body:node,template=document.createElement("template");template.innerHTML=String(slot.ad_code);const children=[...template.content.childNodes];if(!global){children.forEach(child=>{if(child.nodeType!==Node.ELEMENT_NODE||child.tagName!=="SCRIPT")target.appendChild(child.cloneNode(true));});node.hidden=true;node.dataset.adStatus="loading";recordAdMetric(key,"requested");}const reveal=()=>{if(global)return false;const frame=node.querySelector("iframe");if(!frame)return false;node.hidden=false;node.dataset.adStatus="loaded";recordAdMetric(key,"loaded");watchAdViewability(node,key);return true;};window.__orangeAdScriptQueue=window.__orangeAdScriptQueue||Promise.resolve();window.__orangeAdScriptQueue=window.__orangeAdScriptQueue.then(async()=>{let n=0;for(const child of children){if(child.nodeType!==Node.ELEMENT_NODE||child.tagName!=="SCRIPT")continue;const script=document.createElement("script");for(const attr of [...child.attributes])script.setAttribute(attr.name,attr.value);script.setAttribute("data-cfasync","false");script.dataset.orangeAd=key+"-"+(n++);if(document.querySelector('script[data-orange-ad="'+script.dataset.orangeAd+'"]'))continue;if(child.src)await new Promise(resolve=>{let done=false;const finish=()=>{if(done)return;done=true;resolve();};script.onload=finish;script.onerror=finish;script.src=child.src;target.appendChild(script);window.setTimeout(finish,12000);});else{script.textContent=child.textContent||"";target.appendChild(script);}}if(!global){const started=Date.now(),check=()=>{if(!node.isConnected)return;if(reveal())return;if(Date.now()-started>=15000){node.hidden=true;node.dataset.adStatus="empty";recordAdMetric(key,"empty");node.replaceChildren();return;}window.setTimeout(check,200);};window.setTimeout(check,200);}}).catch(error=>{console.warn("OrangeStories ad loader:",error);if(!global){node.hidden=true;node.dataset.adStatus="error";recordAdMetric(key,"error");node.replaceChildren();}});}
+function observeLazyAd(node,key,slot){if(node.dataset.adObserved)return;node.dataset.adObserved="1";const start=()=>{if(node.dataset.adStarted)return;node.dataset.adStarted="1";runAdCode(node,slot,key);};if(!("IntersectionObserver" in window)){start();return;}const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();start();}},{rootMargin:"300px 0px",threshold:0});observer.observe(node);}
+function armHomePopunder(node,slot){if(window.__orangePopunderArmed)return;window.__orangePopunderArmed=true;const activate=()=>{if(window.__orangePopunderLoaded||!node.isConnected)return;window.__orangePopunderLoaded=true;["pointerdown","touchstart","keydown"].forEach(t=>document.removeEventListener(t,activate,true));runAdCode(node,slot,"home_bottom",{global:true});};["pointerdown","touchstart","keydown"].forEach(t=>document.addEventListener(t,activate,{once:true,capture:true,passive:true}));}
+function mountAdSlots(root=document){root.querySelectorAll("[data-ad-slot]").forEach(node=>{const key=node.dataset.adSlot;if(key==="chapter_unlock")return;const slot=adSlots[key];if(!slot||!slot.ad_code||!slot.enabled){node.hidden=true;node.replaceChildren();return;}if(node.dataset.adMounted)return;node.dataset.adMounted="1";node.replaceChildren();node.style.minHeight="0";if(key==="home_bottom"){node.hidden=true;armHomePopunder(node,slot);return;}if(key==="story_inline"||key==="story_sidebar_160"||key==="home_inline"){observeLazyAd(node,key,slot);return;}node.hidden=key!=="chapter_six";runAdCode(node,slot,key);});}
+function mountChapterUnlockAd(root=document){const node=root.querySelector("#chapterUnlockAd"),slot=adSlots.chapter_unlock;if(!node||!slot||!slot.enabled||!slot.ad_code){if(node)node.hidden=true;return;}node.hidden=true;node.replaceChildren();node.style.width="100%";node.style.height="auto";node.style.minHeight="0";let pending=false;try{pending=sessionStorage.getItem("orange-social-next")==="1";if(pending)sessionStorage.removeItem("orange-social-next");}catch(_){}if(pending&&!window.__orangeNextSocialTriggered){window.__orangeNextSocialTriggered=true;window.setTimeout(()=>runAdCode(document.body,slot,"chapter_unlock_next",{global:true}),350);}}
 function insertChapterAdMarker(html,ratio,slotKey){
  const root=document.createElement("div");root.innerHTML=html;
  const blocks=[...root.querySelectorAll("p,blockquote,h2,h3,h4,ul,ol")].filter(el=>el.textContent.trim());
@@ -250,12 +212,9 @@ async function renderStory(){
  const go=n=>{
   if(n<0||n>=total)return;
   const navigate=()=>location.href="story.html?slug="+encodeURIComponent(post.slug)+"&chapter="+(n+1);
-  // The intrusive Social Bar is reserved for Next actions after chapters 3 and 5.
-  if((activeIndex===2||activeIndex===4)&&adSlots.chapter_unlock?.enabled&&adSlots.chapter_unlock.ad_code&&!window.__orangeNextSocialTriggered){
-   window.__orangeNextSocialTriggered=true;
-   runAdCode(document.body,adSlots.chapter_unlock,"chapter_unlock_next",{global:true});
-   window.setTimeout(navigate,1200);
-  }else navigate();
+  // Arm Social Bar for the destination page after an intentional Next action.
+  if((activeIndex===2||activeIndex===4)&&adSlots.chapter_unlock?.enabled&&adSlots.chapter_unlock.ad_code&&!window.__orangeNextSocialTriggered){try{sessionStorage.setItem("orange-social-next","1")}catch(_){}}
+  navigate();
  };
  ["prevChapter","prevBottom"].forEach(id=>$("#"+id)?.addEventListener("click",()=>go(activeIndex-1)));
  ["nextChapter","nextBottom","stickyNext"].forEach(id=>$("#"+id)?.addEventListener("click",()=>go(activeIndex+1)));
