@@ -37,7 +37,7 @@ for(const post of posts){
 ${safeImage?`<meta property="og:image" content="${esc(safeImage)}"><meta property="og:image:secure_url" content="${esc(safeImage)}"><meta property="og:image:alt" content="${esc(title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(safeImage)}">`:'<meta name="twitter:card" content="summary">'}
 <meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}">
 <meta http-equiv="refresh" content="0;url=${esc(target)}">
-<script>location.replace(${JSON.stringify(target)});</script>
+<script>const shareTarget=new URL(${JSON.stringify(target)});const chapter=new URLSearchParams(location.search).get("chapter");if(chapter&&/^[1-9][0-9]*$/.test(chapter))shareTarget.searchParams.set("chapter",chapter);location.replace(shareTarget.href);</script>
 </head><body><p>Opening <a href="${esc(target)}">${esc(title)}</a>…</p></body></html>`;
  await fs.writeFile(path.join(dir,"index.html"),html,"utf8");
  generated.add(slug);
