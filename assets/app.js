@@ -63,7 +63,7 @@ function mountChapterUnlockAd(root=document){
 }
 
 function buildChapterGate(html,key){
- try{if(localStorage.getItem("orangestories-chapter-unlocked:"+key)==="1")return html}catch(_){}
+ let unlocked=false;try{unlocked=localStorage.getItem("orangestories-chapter-unlocked:"+key)==="1"}catch(_){}
  const parsed=document.createElement("div");parsed.innerHTML=html;
  const blocks=Array.from(parsed.children);if(blocks.length<2)return html;
  const totalChars=blocks.reduce((n,x)=>n+(x.textContent||"").trim().length,0);
@@ -73,8 +73,9 @@ function buildChapterGate(html,key){
  const visible=blocks.slice(0,cut).map(n=>n.outerHTML).join("");
  const locked=blocks.slice(cut).map(n=>n.outerHTML).join("");
  if(!locked)return html;
- return visible+
-  '<div class="ad-slot chapter-inline-ad" data-ad-slot="story_inline" aria-label="Advertisement"></div>'+
+ const inlineAd='<div class="ad-slot chapter-inline-ad" data-ad-slot="story_inline" aria-label="Advertisement"></div>';
+ if(unlocked)return visible+inlineAd+locked;
+ return visible+inlineAd+
   '<section class="chapter-gate" data-gate-key="'+escapeHTML(key)+'"><div class="chapter-gate-blurred">'+locked+'</div><div class="chapter-gate-shade"><span class="chapter-gate-lock">🔒</span><strong>40% nội dung đã đọc</strong><small>Mở khóa để tiếp tục chương này</small></div></section>'+
   '<div class="chapter-gate-bar" id="chapterGateBar"><div class="chapter-gate-icon">🔒</div><div class="chapter-gate-copy"><strong>Đã đọc 40% chương</strong><small id="chapterGateMessage">Mở khóa để đọc tiếp. Không cần nhấp vào quảng cáo.</small></div><div class="chapter-unlock-ad" id="chapterUnlockAd" aria-label="Advertisement"></div><button type="button" class="chapter-gate-button" id="chapterGateStart">Mở khóa</button></div>';
 }
