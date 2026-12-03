@@ -216,7 +216,7 @@
 @media(max-width:760px){.chapter-inline-ad{margin:20px auto}.reader-sidebar-ad{display:none!important}[data-ad-slot="home_top"]{margin:12px auto 20px}}
 
 /* Responsive reader ads: single right rail; no empty placeholders. */
-.reader-sidebar-ad{position:sticky;top:24px;align-self:start;width:160px;max-width:160px;min-height:0;margin:24px auto;padding:0;border:0;background:transparent}
+.reader-sidebar-ad{position:static;top:auto;align-self:start;width:160px;max-width:160px;min-height:0;margin:24px auto;padding:0;border:0;background:transparent}
 .reader-sidebar-ad iframe{width:160px!important;height:600px!important;max-width:160px!important}
 .chapter-inline-ad{display:none;width:min(468px,100%);max-width:468px;min-height:0;margin:26px auto;padding:0;border:0;background:transparent;text-align:center}
 .chapter-inline-ad[data-ad-status="loaded"]{display:block}
@@ -229,7 +229,7 @@
 .reader-layout{align-items:start}
 .reader-sidebar{overflow:visible}
 .reader-sidebar-card{max-height:min(70vh,720px);overflow:auto}
-.reader-sidebar-ad{position:sticky;top:24px;align-self:start;margin:18px auto 24px}
+.reader-sidebar-ad{position:static;top:auto;align-self:start;margin:18px auto 24px}
 .ad-slot[data-ad-status="loading"],.ad-slot[data-ad-status="empty"],.ad-slot[data-ad-status="error"]{display:none!important}
 .ad-slot[data-ad-status="loaded"]{display:block}
 .ad-slot iframe{display:block;margin:0 auto;max-width:100%;border:0}
