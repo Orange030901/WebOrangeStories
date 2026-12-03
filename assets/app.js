@@ -29,28 +29,32 @@ function runAdCode(node,slot,key,{global=false}={}) {
  const template=document.createElement("template");
  template.innerHTML=String(slot.ad_code);
  const children=[...template.content.childNodes];
- // Insert containers/markup first so provider scripts can find their target IDs.
  if(!global){
   for(const child of children){
    if(child.nodeType!==Node.ELEMENT_NODE||child.tagName!=="SCRIPT")target.appendChild(child.cloneNode(true));
   }
  }
- // Then execute scripts in their original order (inline config before loader).
- let scriptIndex=0;
- for(const child of children){
-  if(child.nodeType!==Node.ELEMENT_NODE||child.tagName!=="SCRIPT")continue;
-  const script=document.createElement("script");
-  for(const attr of [...child.attributes])script.setAttribute(attr.name,attr.value);
-  script.dataset.orangeAd=key+"-"+(scriptIndex++);
-  if(document.querySelector('script[data-orange-ad="'+script.dataset.orangeAd+'"]'))continue;
-  if(child.src){
-   if(!child.hasAttribute("async")&&!child.hasAttribute("defer"))script.async=false;
-   script.src=child.src;
-  }else{
-   script.textContent=child.textContent||"";
+ // Serialize Adsterra atOptions-based zones so each external loader reads its own config.
+ window.__orangeAdScriptQueue=window.__orangeAdScriptQueue||Promise.resolve();
+ window.__orangeAdScriptQueue=window.__orangeAdScriptQueue.then(async()=>{
+  let scriptIndex=0;
+  for(const child of children){
+   if(child.nodeType!==Node.ELEMENT_NODE||child.tagName!=="SCRIPT")continue;
+   const script=document.createElement("script");
+   for(const attr of [...child.attributes])script.setAttribute(attr.name,attr.value);
+   script.dataset.orangeAd=key+"-"+(scriptIndex++);
+   if(document.querySelector('script[data-orange-ad="'+script.dataset.orangeAd+'"]'))continue;
+   if(child.src){
+    await new Promise(resolve=>{
+     script.onload=resolve;script.onerror=resolve;
+     script.src=child.src;target.appendChild(script);
+    });
+   }else{
+    script.textContent=child.textContent||"";
+    target.appendChild(script);
+   }
   }
-  target.appendChild(script);
- }
+ }).catch(error=>console.warn("OrangeStories ad loader:",error));
 }
 function mountAdSlots(root=document){
  root.querySelectorAll("[data-ad-slot]").forEach(node=>{
@@ -114,7 +118,7 @@ function buildChapterGate(html,key){
  if(unlocked)return visible+inlineAd+locked;
  return visible+inlineAd+
   '<section class="chapter-gate" data-gate-key="'+escapeHTML(key)+'"><div class="chapter-gate-blurred">'+locked+'</div><div class="chapter-gate-shade"><span class="chapter-gate-lock">🔒</span><strong>40% nội dung đã đọc</strong><small>Mở khóa để tiếp tục chương này</small></div></section>'+
-  '<div class="chapter-gate-bar" id="chapterGateBar"><div class="chapter-gate-icon">🔒</div><div class="chapter-gate-copy"><strong>Đã đọc 40% chương</strong><small id="chapterGateMessage">Mở khóa để đọc tiếp. Không cần nhấp vào quảng cáo.</small></div><div class="chapter-unlock-ad" id="chapterUnlockAd" aria-label="Advertisement"></div><button type="button" class="chapter-gate-button" id="chapterGateStart">Mở khóa</button></div>';
+  '<div class="chapter-gate-bar" id="chapterGateBar"><div class="chapter-gate-icon">🔒</div><div class="chapter-gate-copy"><strong>Đã đọc 40% chương</strong><small id="chapterGateMessage">Mở khóa để đọc tiếp.</small></div><button type="button" class="chapter-gate-button" id="chapterGateStart">Mở khóa</button></div>';
 }
 function attachChapterGate(root){
  const gate=root.querySelector(".chapter-gate");if(!gate)return;
@@ -249,9 +253,18 @@ async function renderStory(){
  '</section><aside class="reader-sidebar"><div class="reader-sidebar-card"><div class="reader-sidebar-title"><span>▤</span><strong>'+escapeHTML(post.title)+'</strong></div><div class="reader-sidebar-label"><span>TABLE OF CONTENTS</span><span>'+total+'</span></div><nav class="reader-chapter-list" aria-label="Table of contents">'+chapters.map((c,i)=>'<a class="'+(i===activeIndex?'active':'')+'" href="story.html?slug='+encodeURIComponent(post.slug)+'&chapter='+(i+1)+'"><span class="chapter-number">'+String(i+1).padStart(2,"0")+'</span><span class="chapter-name">Chapter '+(i+1)+' — '+escapeHTML(c.title)+'</span></a>').join("")+'</nav></div></aside></div><h2 class="more-heading">More stories to explore</h2><div class="story-grid">'+stories.filter(x=>x.id!==post.id).slice(0,3).map(card).join("")+'</div>'+
  (total?'<div class="reader-sticky-nav" role="navigation" aria-label="Chapter navigation"><button class="tool-btn" id="stickyPrev" '+(activeIndex===0?'disabled':'')+'>← Previous</button><span>Chapter '+(activeIndex+1)+' / '+total+'</span><button class="button" id="stickyNext" '+(activeIndex===total-1?'disabled':'')+'>Next chapter →</button></div>':"");
  mountAdSlots(host);
- mountChapterUnlockAd(host);
+ // No Social Bar on story entry or at the 40% reading gate.
  attachChapterGate(host);
- const go=n=>{if(n>=0&&n<total)location.href="story.html?slug="+encodeURIComponent(post.slug)+"&chapter="+(n+1)};
+ const go=n=>{
+  if(n<0||n>=total)return;
+  const navigate=()=>location.href="story.html?slug="+encodeURIComponent(post.slug)+"&chapter="+(n+1);
+  // The intrusive Social Bar is reserved for Next actions after chapters 3 and 5.
+  if((activeIndex===2||activeIndex===4)&&adSlots.chapter_unlock?.enabled&&adSlots.chapter_unlock.ad_code&&!window.__orangeNextSocialTriggered){
+   window.__orangeNextSocialTriggered=true;
+   runAdCode(document.body,adSlots.chapter_unlock,"chapter_unlock_next",{global:true});
+   window.setTimeout(navigate,1200);
+  }else navigate();
+ };
  ["prevChapter","prevBottom"].forEach(id=>$("#"+id)?.addEventListener("click",()=>go(activeIndex-1)));
  ["nextChapter","nextBottom","stickyNext"].forEach(id=>$("#"+id)?.addEventListener("click",()=>go(activeIndex+1)));
  $("#stickyPrev")?.addEventListener("click",()=>go(activeIndex-1));
