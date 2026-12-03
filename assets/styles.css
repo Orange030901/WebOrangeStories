@@ -201,3 +201,16 @@
  .chapter-six-ad{margin:12px auto 16px!important}
  .chapter-unlock-ad{height:88px}
 }
+
+/* Adsterra responsive placements: collapse empty slots and reserve space only after fill */
+.ad-slot[data-ad-status="loading"],.ad-slot[data-ad-status="empty"]{display:none!important}
+.ad-slot[data-ad-status="loaded"]{display:block}
+.ad-slot iframe{display:block;margin:0 auto;max-width:100%;border:0}
+.reader-sidebar-ad{width:160px;max-width:160px;min-height:0;margin:22px auto;padding:0;border:0;background:transparent}
+.reader-sidebar-ad iframe{width:160px;height:600px;max-width:160px}
+.chapter-inline-ad{width:min(468px,100%);max-width:468px;min-height:0;margin:28px auto;padding:0;border:0;background:transparent}
+.chapter-inline-ad iframe{width:468px;height:60px;max-width:100%}
+[data-ad-slot="home_top"]{width:min(728px,100%);max-width:728px;margin:18px auto 28px;padding:0;border:0;background:transparent}
+[data-ad-slot="home_top"] iframe{width:728px;height:90px;max-width:100%}
+@media(max-width:1180px){.reader-sidebar-ad{display:none!important}}
+@media(max-width:760px){.chapter-inline-ad{margin:20px auto}.reader-sidebar-ad{display:none!important}[data-ad-slot="home_top"]{margin:12px auto 20px}}
