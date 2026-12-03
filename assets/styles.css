@@ -176,3 +176,8 @@
  .chapter-text{font-size:19px;line-height:1.9}
  .chapter-inline-ad{margin:30px auto!important}
 }
+
+/* In-flow Adsterra placements: never fixed or overlay content. */
+.home-inline-slot{grid-column:1/-1;width:100%;max-width:720px;min-height:0;}
+.ad-slot iframe{display:block;width:100%;max-width:100%;margin:0 auto;border:0;}
+@media(max-width:600px){.ad-slot{max-width:100%;padding:10px;margin:18px auto;}.home-inline-slot{grid-column:1/-1;}}
