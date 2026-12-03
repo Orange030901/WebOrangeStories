@@ -42,9 +42,9 @@ function mountChapterUnlockAd(root=document){
  const slot=adSlots.chapter_unlock;
  if(!node||!slot||!slot.enabled||!slot.ad_code){if(node)node.hidden=true;return}
  const code=String(slot.ad_code);
- const key=code.match(/key['"]?\\s*:\\s*['"]([^'"]+)['"]/i)?.[1];
- const width=Number(code.match(/width['"]?\\s*:\\s*(\\d+)/i)?.[1]||320);
- const height=Number(code.match(/height['"]?\\s*:\\s*(\\d+)/i)?.[1]||50);
+ const key=code.match(/key['"]?\s*:\s*['"]([^'"]+)['"]/i)?.[1];
+ const width=Number(code.match(/width['"]?\s*:\s*(\d+)/i)?.[1]||320);
+ const height=Number(code.match(/height['"]?\s*:\s*(\d+)/i)?.[1]||50);
  const src=code.match(/<script[^>]+src=['"]([^'"]+)['"]/i)?.[1];
  if(!key||!src){node.hidden=true;console.warn("OrangeStories: chapter unlock ad code is incomplete");return}
  let parsed;try{parsed=new URL(src)}catch(_){node.hidden=true;return}
