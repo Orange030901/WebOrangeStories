@@ -79,13 +79,13 @@ function runAdCode(node,slot,key,{global=false}={}){
    if(document.querySelector('script[data-orange-ad="'+script.dataset.orangeAd+'"]'))continue;
    if(child.src){
     await new Promise(resolve=>{
-     let done=false;const complete=()=>{if(done)return;done=true;scriptLoads++;resolve();};
-     script.onload=complete;script.onerror=complete;script.src=child.src;target.appendChild(script);
-     window.setTimeout(complete,12000);
+     let done=false;const complete=ok=>{if(done)return;done=true;if(!ok)scriptLoads--;else scriptLoads++;resolve();};
+     script.onload=()=>complete(true);script.onerror=()=>complete(false);script.src=child.src;target.appendChild(script);
+     scriptLoads++;window.setTimeout(()=>complete(false),12000);
     });
    }else{script.textContent=child.textContent||"";target.appendChild(script);}
   }
-  if(global){finish("loaded");return;}
+  if(global){finish(scriptLoads===scripts.filter(x=>x.src).length?"loaded":"error");return;}
   if(!scripts.length&&creativeReady()){finish("loaded");return;}
   const began=Date.now(),poll=()=>{
    if(finished||!node.isConnected)return;
@@ -114,9 +114,9 @@ function fitLeaderboard(node){
  if(!node.dataset.orangeFitResize){node.dataset.orangeFitResize="1";window.addEventListener("resize",apply,{passive:true});}
 }
 function observeLazyAd(node,key,slot){if(node.dataset.adObserved)return;node.dataset.adObserved="1";const start=()=>{if(node.dataset.adStarted)return;node.dataset.adStarted="1";runAdCode(node,slot,key);};if(!("IntersectionObserver" in window)){start();return;}const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();start();}},{rootMargin:"500px 0px",threshold:0});observer.observe(node);}
-function armHomePopunder(node,slot){if(window.__orangePopunderArmed)return;window.__orangePopunderArmed=true;const activate=e=>{if(window.__orangePopunderLoaded||!node.isConnected)return;const target=e.target?.closest?.(".story-card a, .hero .button");if(!target)return;let last=0;try{last=Number(sessionStorage.getItem("orange-global-ad-last")||0)}catch(_){}if(Date.now()-last<15*60*1000)return;try{sessionStorage.setItem("orange-global-ad-last",String(Date.now()))}catch(_){}window.__orangePopunderLoaded=true;document.removeEventListener("click",activate,true);runAdCode(node,slot,"home_bottom",{global:true});};document.addEventListener("click",activate,true);}
+function armHomePopunder(node,slot){if(window.__orangePopunderArmed)return;window.__orangePopunderArmed=true;const activate=e=>{if(window.__orangePopunderLoaded||!node.isConnected)return;const target=e.target?.closest?.(".story-card a, .hero .button");if(!target)return;let last=0;try{last=Number(sessionStorage.getItem("orange-popunder-last")||0)}catch(_){}if(Date.now()-last<30*60*1000)return;try{sessionStorage.setItem("orange-popunder-last",String(Date.now()))}catch(_){}window.__orangePopunderLoaded=true;document.removeEventListener("click",activate,true);runAdCode(node,slot,"home_bottom",{global:true});};document.addEventListener("click",activate,true);}
 function mountAdSlots(root=document){root.querySelectorAll("[data-ad-slot]").forEach(node=>{const key=node.dataset.adSlot;if(key==="chapter_unlock")return;const slot=adSlots[key];if(!slot||!slot.ad_code||!slot.enabled){node.hidden=true;node.replaceChildren();return;}if(node.dataset.adMounted)return;node.dataset.adMounted="1";node.replaceChildren();node.style.minHeight="0";if(key==="home_bottom"){node.hidden=true;armHomePopunder(node,slot);return;}if(key==="story_inline"||key==="story_sidebar_160"||key==="home_inline"){observeLazyAd(node,key,slot);return;}node.hidden=key!=="chapter_six";runAdCode(node,slot,key);});}
-function triggerSocialBar(slot){if(!slot?.enabled||!slot.ad_code)return;let last=0;try{last=Number(sessionStorage.getItem("orange-global-ad-last")||0)}catch(_){}if(Date.now()-last<15*60*1000)return;try{sessionStorage.setItem("orange-global-ad-last",String(Date.now()))}catch(_){}window.setTimeout(()=>runAdCode(document.body,slot,"chapter_unlock",{global:true}),250);}
+function triggerSocialBar(slot){if(!slot?.enabled||!slot.ad_code)return;let last=0;try{last=Number(sessionStorage.getItem("orange-social-last")||0)}catch(_){}if(Date.now()-last<15*60*1000)return;try{sessionStorage.setItem("orange-social-last",String(Date.now()))}catch(_){}window.setTimeout(()=>runAdCode(document.body,slot,"chapter_unlock",{global:true}),250);}
 function mountChapterUnlockAd(){const slot=adSlots.chapter_unlock;if(!slot||!slot.enabled||!slot.ad_code)return;let pending=false;try{pending=sessionStorage.getItem("orange-social-next")==="1";if(pending)sessionStorage.removeItem("orange-social-next");}catch(_){}if(pending&&!window.__orangeNextSocialTriggered){window.__orangeNextSocialTriggered=true;triggerSocialBar(slot);}}
 function insertChapterAdMarker(html,ratio,slotKey){
  const root=document.createElement("div");root.innerHTML=html;
