@@ -19,7 +19,7 @@ const safeRichText = value => {
 };
 async function loadAdSlots(){
  if(!client){adSlots={};return}
- const {data,error}=await client.from("ad_slots").select("slot_key,label,ad_code,height_px").eq("enabled",true);
+ const {data,error}=await client.from("ad_slots").select("slot_key,label,ad_code,height_px,enabled").eq("enabled",true);
  if(error){console.warn("OrangeStories ad slots:",error);adSlots={};return}
  adSlots=Object.fromEntries((data||[]).map(x=>[x.slot_key,x]));
 }
