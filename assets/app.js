@@ -34,7 +34,22 @@ function runAdCode(node,slot,key,{global=false}={}) {
    if(child.nodeType!==Node.ELEMENT_NODE||child.tagName!=="SCRIPT")target.appendChild(child.cloneNode(true));
   }
  }
- // Serialize Adsterra atOptions-based zones so each external loader reads its own config.
+ if(!global&&key!=="chapter_six"&&key!=="home_bottom"){
+  node.hidden=true;node.dataset.adStatus="loading";
+  const show=()=>{
+   const frame=node.querySelector("iframe");
+   if(!frame)return false;
+   node.hidden=false;node.dataset.adStatus="loaded";observer.disconnect();return true;
+  };
+  const observer=new MutationObserver(()=>{
+   const frame=node.querySelector("iframe");
+   if(frame){frame.addEventListener("load",show,{once:true});}
+  });
+  observer.observe(node,{childList:true,subtree:true});
+  window.setTimeout(()=>{if(!show()){node.hidden=true;node.dataset.adStatus="empty";node.replaceChildren();observer.disconnect();}},10000);
+ }
+ if(!global&&key==="chapter_six"){node.hidden=!node.querySelector("a");node.dataset.adStatus=node.hidden?"empty":"loaded";}
+ if(!global&&key==="home_bottom")node.hidden=true;
  window.__orangeAdScriptQueue=window.__orangeAdScriptQueue||Promise.resolve();
  window.__orangeAdScriptQueue=window.__orangeAdScriptQueue.then(async()=>{
   let scriptIndex=0;
@@ -45,14 +60,8 @@ function runAdCode(node,slot,key,{global=false}={}) {
    script.dataset.orangeAd=key+"-"+(scriptIndex++);
    if(document.querySelector('script[data-orange-ad="'+script.dataset.orangeAd+'"]'))continue;
    if(child.src){
-    await new Promise(resolve=>{
-     script.onload=resolve;script.onerror=resolve;
-     script.src=child.src;target.appendChild(script);
-    });
-   }else{
-    script.textContent=child.textContent||"";
-    target.appendChild(script);
-   }
+    await new Promise(resolve=>{script.onload=resolve;script.onerror=resolve;script.src=child.src;target.appendChild(script);});
+   }else{script.textContent=child.textContent||"";target.appendChild(script);}
   }
  }).catch(error=>console.warn("OrangeStories ad loader:",error));
 }
@@ -62,10 +71,8 @@ function mountAdSlots(root=document){
   if(key==="chapter_unlock")return;
   const slot=adSlots[key];
   if(!slot||!slot.ad_code||!slot.enabled){node.hidden=true;node.replaceChildren();return}
-  node.hidden=false;
   if(key==="home_bottom"&&window.__orangePopunderLoaded)return;
-  node.replaceChildren();
-  node.style.minHeight=(Number(slot.height_px)||0)+"px";
+  node.replaceChildren();node.hidden=key!=="chapter_six";node.style.minHeight="0";
   runAdCode(node,slot,key);
   if(key==="home_bottom")window.__orangePopunderLoaded=true;
  });
@@ -250,7 +257,7 @@ async function renderStory(){
  (total?'<div class="chapter-nav">'+nav("prevChapter","prev","← Previous",activeIndex===0)+'<span class="meta">CHAPTER '+(activeIndex+1)+' OF '+total+'</span>'+nav("nextChapter","next","Next →",activeIndex===total-1)+'</div>':"")+
  '<article class="chapter-text" id="chapterText">'+(current&&current.image_url?'<img class="chapter-lead-image" src="'+escapeHTML(current.image_url)+'" alt="'+escapeHTML(chapterTitle)+'" loading="eager">':"")+'<h2>'+escapeHTML(chapterTitle)+'</h2>'+chapterContent+'</article>'+
  (total?'<div class="chapter-nav chapter-nav-bottom">'+nav("prevBottom","prev","← Previous chapter",activeIndex===0)+nav("nextBottom","next","Next chapter →",activeIndex===total-1)+'</div>':"")+
- '</section><aside class="reader-sidebar"><div class="reader-sidebar-card"><div class="reader-sidebar-title"><span>▤</span><strong>'+escapeHTML(post.title)+'</strong></div><div class="reader-sidebar-label"><span>TABLE OF CONTENTS</span><span>'+total+'</span></div><nav class="reader-chapter-list" aria-label="Table of contents">'+chapters.map((c,i)=>'<a class="'+(i===activeIndex?'active':'')+'" href="story.html?slug='+encodeURIComponent(post.slug)+'&chapter='+(i+1)+'"><span class="chapter-number">'+String(i+1).padStart(2,"0")+'</span><span class="chapter-name">Chapter '+(i+1)+' — '+escapeHTML(c.title)+'</span></a>').join("")+'</nav></div></aside></div><h2 class="more-heading">More stories to explore</h2><div class="story-grid">'+stories.filter(x=>x.id!==post.id).slice(0,3).map(card).join("")+'</div>'+
+ '</section><aside class="reader-sidebar"><div class="reader-sidebar-card"><div class="reader-sidebar-title"><span>▤</span><strong>'+escapeHTML(post.title)+'</strong></div><div class="reader-sidebar-label"><span>TABLE OF CONTENTS</span><span>'+total+'</span></div><nav class="reader-chapter-list" aria-label="Table of contents">'+chapters.map((c,i)=>'<a class="'+(i===activeIndex?'active':'')+'" href="story.html?slug='+encodeURIComponent(post.slug)+'&chapter='+(i+1)+'"><span class="chapter-number">'+String(i+1).padStart(2,"0")+'</span><span class="chapter-name">Chapter '+(i+1)+' — '+escapeHTML(c.title)+'</span></a>').join("")+'</nav></div><div class="ad-slot reader-sidebar-ad" data-ad-slot="story_sidebar_160" aria-label="Advertisement"></div></aside></div><h2 class="more-heading">More stories to explore</h2><div class="story-grid">'+stories.filter(x=>x.id!==post.id).slice(0,3).map(card).join("")+'</div>'+
  (total?'<div class="reader-sticky-nav" role="navigation" aria-label="Chapter navigation"><button class="tool-btn" id="stickyPrev" '+(activeIndex===0?'disabled':'')+'>← Previous</button><span>Chapter '+(activeIndex+1)+' / '+total+'</span><button class="button" id="stickyNext" '+(activeIndex===total-1?'disabled':'')+'>Next chapter →</button></div>':"");
  mountAdSlots(host);
  // No Social Bar on story entry or at the 40% reading gate.
