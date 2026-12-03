@@ -1,5 +1,11 @@
 name: Generate story share pages
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/generate-share-pages.mjs"
+      - ".github/workflows/share-pages.yml"
+      - "assets/supabase-config.js"
   workflow_dispatch:
   schedule:
     - cron: "*/15 * * * *"
