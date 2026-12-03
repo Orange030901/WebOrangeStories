@@ -256,3 +256,7 @@
 .reader-sidebar-ad[data-ad-status="loading"],.reader-sidebar-ad[data-ad-status="empty"],.reader-sidebar-ad[data-ad-status="error"]{display:none!important}
 @media(max-width:1180px){.reader-sidebar-ad{display:none!important}}
 @media(max-width:760px){.reader-sidebar{width:100%;margin:0 0 18px}.reader-chapter-list{max-height:320px}}
+
+/* Keep the chapter unlock control in normal reading flow, never floating over text */
+.chapter-gate-bar{position:relative!important;left:auto!important;bottom:auto!important;transform:none!important;z-index:2!important;width:min(700px,100%)!important;max-width:100%!important;margin:18px auto 26px!important;display:flex!important;grid-template-columns:none!important;align-items:center!important}
+@media(max-width:560px){.chapter-gate-bar{display:grid!important;grid-template-columns:36px minmax(0,1fr)!important;gap:9px!important;padding:10px!important}.chapter-gate-icon{grid-column:1;grid-row:1}.chapter-gate-copy{grid-column:2;grid-row:1}.chapter-gate-button{grid-column:1/-1!important;grid-row:2!important;width:100%;min-height:42px}}
