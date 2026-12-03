@@ -52,16 +52,17 @@ function mountChapterUnlockAd(root=document){
   node.hidden=true;console.warn("OrangeStories: blocked untrusted chapter ad source");return;
  }
  node.hidden=false;node.replaceChildren();
- node.style.width=Math.min(320,width)+"px";node.style.maxWidth="100%";node.style.height=Math.min(80,height+20)+"px";
- const setup=document.createElement("script");
- setup.text="window.atOptions={key:"+JSON.stringify(key)+",format:'iframe',height:"+height+",width:"+width+",params:{}};";
- document.head.appendChild(setup);
- const script=document.createElement("script");
- script.dataset.cfasync="false";script.async=true;script.src=parsed.href;
- script.onerror=()=>{node.dataset.adError="1";console.warn("Adsterra chapter unlock ad failed to load")};
- node.appendChild(script);
+ node.style.width=Math.min(320,width)+"px";node.style.maxWidth="100%";node.style.height=Math.min(100,height+20)+"px";
+ const frame=document.createElement("iframe");
+ frame.title="Advertisement";frame.loading="lazy";
+ frame.referrerPolicy="strict-origin-when-cross-origin";
+ frame.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms");
+ frame.style.width="100%";frame.style.maxWidth=Math.min(320,width)+"px";
+ frame.style.height=Math.min(100,height+20)+"px";frame.style.border="0";
+ frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;width:100%;min-height:100%;overflow:hidden}body{display:flex;justify-content:center;align-items:center}</style></head><body>'+code+'</body></html>';
+ frame.onerror=()=>{node.dataset.adError="1";console.warn("Adsterra chapter unlock ad failed to load")};
+ node.appendChild(frame);
 }
-
 function buildChapterGate(html,key){
  let unlocked=false;try{unlocked=localStorage.getItem("orangestories-chapter-unlocked:"+key)==="1"}catch(_){}
  const parsed=document.createElement("div");parsed.innerHTML=html;
