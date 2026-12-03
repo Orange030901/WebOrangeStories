@@ -48,7 +48,7 @@ function buildChapterGate(html,key){
  if(!locked)return html;
  return visible+
   '<section class="chapter-gate" data-gate-key="'+escapeHTML(key)+'"><div class="chapter-gate-blurred">'+locked+'</div><div class="chapter-gate-shade"><span class="chapter-gate-lock">🔒</span><strong>Phần còn lại của chương đang khóa</strong><small>Hiển thị quảng cáo ngắn để tiếp tục đọc</small></div></section>'+
-  '<div class="chapter-gate-bar" id="chapterGateBar"><div class="chapter-gate-icon">🔒</div><div class="chapter-gate-copy"><strong>Phần còn lại của chương đang khóa</strong><small id="chapterGateMessage">Bắt đầu hiển thị quảng cáo để mở khóa đọc tiếp.</small></div><button type="button" class="chapter-gate-button" id="chapterGateStart">Mở khóa</button></div>';
+  '<div class="chapter-gate-bar" id="chapterGateBar"><div class="chapter-gate-icon">🔒</div><div class="chapter-gate-copy"><strong>Phần còn lại của chương đang khóa</strong><small id="chapterGateMessage">Xem quảng cáo bên dưới rồi nhấn mở khóa để tiếp tục đọc.</small></div><div class="chapter-unlock-ad" data-ad-slot="chapter_unlock" aria-label="Quảng cáo"></div><button type="button" class="chapter-gate-button" id="chapterGateStart">Mở khóa</button></div>';
 }
 function attachChapterGate(root){
  const gate=root.querySelector(".chapter-gate");if(!gate)return;
