@@ -234,3 +234,25 @@
 .ad-slot[data-ad-status="loaded"]{display:block}
 .ad-slot iframe{display:block;margin:0 auto;max-width:100%;border:0}
 @media(max-width:1180px){.reader-sidebar-ad{display:none!important}}
+
+/* Homepage: show two compact banner positions near the first screen */
+.home-entry-banner{width:min(468px,100%);max-width:468px;min-height:0;margin:14px auto 22px;padding:0;clear:both;overflow:hidden;contain:layout paint}
+.home-entry-banner iframe{display:block;width:468px!important;height:60px!important;max-width:100%!important;margin:0 auto;border:0}
+[data-ad-slot="home_top"]{min-height:0;contain:layout paint}
+[data-ad-slot="home_top"] iframe{display:block;width:728px!important;height:90px!important;max-width:100%!important;margin:0 auto;border:0}
+@media(max-width:760px){
+ .home-entry-banner{width:100%;max-width:468px;margin:10px auto 16px}
+ .home-entry-banner iframe{width:100%!important;height:auto;min-height:50px;max-height:90px}
+ [data-ad-slot="home_top"]{width:100%;max-width:100%;margin:10px auto 14px}
+ [data-ad-slot="home_top"] iframe{width:100%!important;height:auto;min-height:50px;max-height:90px}
+}
+/* Story sidebar: keep the chapter list and banner in normal document flow */
+.reader-layout{align-items:start}
+.reader-sidebar{position:static!important;top:auto!important;max-height:none!important;height:auto!important;overflow:visible!important;align-self:start;min-width:0}
+.reader-sidebar-card{position:static!important;max-height:none!important;height:auto!important;overflow:visible!important}
+.reader-chapter-list{max-height:min(48vh,440px);overflow-y:auto;overscroll-behavior:contain}
+.reader-sidebar-ad{position:static!important;top:auto!important;display:block;width:100%;max-width:100%;height:auto;min-height:0;margin:18px 0 26px;padding:0;clear:both;float:none;overflow:hidden;contain:layout paint;text-align:center}
+.reader-sidebar-ad iframe{position:static!important;display:block!important;float:none!important;width:160px!important;height:600px!important;max-width:100%!important;margin:0 auto!important;border:0}
+.reader-sidebar-ad[data-ad-status="loading"],.reader-sidebar-ad[data-ad-status="empty"],.reader-sidebar-ad[data-ad-status="error"]{display:none!important}
+@media(max-width:1180px){.reader-sidebar-ad{display:none!important}}
+@media(max-width:760px){.reader-sidebar{width:100%;margin:0 0 18px}.reader-chapter-list{max-height:320px}}
