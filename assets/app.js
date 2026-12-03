@@ -80,7 +80,7 @@ function buildChapterGate(html,key){
  }
  if(!boundaryNode)return html;
  // Prefer a nearby word boundary so the 40% cut never chops a word in half.
- const nextSpace=boundaryNode.nodeValue.slice(boundaryOffset).search(/\\s/);
+ const nextSpace=boundaryNode.nodeValue.slice(boundaryOffset).search(/\s/);
  if(nextSpace>=0&&nextSpace<80)boundaryOffset+=nextSpace+1;
  const firstRange=document.createRange();
  firstRange.setStart(textNodes[0],0);firstRange.setEnd(boundaryNode,boundaryOffset);
