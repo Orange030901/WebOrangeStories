@@ -214,3 +214,13 @@
 [data-ad-slot="home_top"] iframe{width:728px;height:90px;max-width:100%}
 @media(max-width:1180px){.reader-sidebar-ad{display:none!important}}
 @media(max-width:760px){.chapter-inline-ad{margin:20px auto}.reader-sidebar-ad{display:none!important}[data-ad-slot="home_top"]{margin:12px auto 20px}}
+
+/* Responsive reader ads: single right rail; no empty placeholders. */
+.reader-sidebar-ad{position:sticky;top:24px;align-self:start;width:160px;max-width:160px;min-height:0;margin:24px auto;padding:0;border:0;background:transparent}
+.reader-sidebar-ad iframe{width:160px!important;height:600px!important;max-width:160px!important}
+.chapter-inline-ad{display:none;width:min(468px,100%);max-width:468px;min-height:0;margin:26px auto;padding:0;border:0;background:transparent;text-align:center}
+.chapter-inline-ad[data-ad-status="loaded"]{display:block}
+.chapter-inline-ad iframe{width:468px!important;height:60px!important;max-width:100%!important;margin:0 auto}
+.ad-slot[data-ad-status="loading"],.ad-slot[data-ad-status="empty"],.ad-slot[data-ad-status="error"]{display:none!important}
+@media(max-width:1180px){.reader-sidebar-ad{display:none!important}}
+@media(max-width:760px){.chapter-inline-ad{margin:18px auto}}
