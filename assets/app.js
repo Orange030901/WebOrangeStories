@@ -76,24 +76,21 @@ function buildChapterGate(html,key){
 }
 function attachChapterGate(root){
  const gate=root.querySelector(".chapter-gate");if(!gate)return;
- const button=root.querySelector("#chapterGateStart"),message=root.querySelector("#chapterGateMessage");
- if(!button)return;
+ const button=root.querySelector("#chapterGateStart");if(!button)return;
  button.addEventListener("click",()=>{
   if(button.disabled)return;
-  button.disabled=true;
-  let remaining=15;
-  button.textContent=remaining+"s";
-  if(message)message.textContent="Đang chờ hết thời gian mở khóa. Còn "+remaining+" giây.";
-  const timer=window.setInterval(()=>{
-   remaining-=1;
-   if(remaining>0){button.textContent=remaining+"s";if(message)message.textContent="Đang chờ mở khóa. Còn "+remaining+" giây.";return;}
-   window.clearInterval(timer);
-   try{localStorage.setItem("orangestories-chapter-unlocked:"+gate.dataset.gateKey,"1")}catch(_){}
-   gate.classList.add("is-unlocked");
-   const bar=root.querySelector("#chapterGateBar");if(bar)bar.remove();
-   gate.querySelector(".chapter-gate-shade")?.remove();
-   gate.querySelector(".chapter-gate-blurred")?.classList.add("is-unlocked");
-  },1000);
+  button.disabled=true;button.textContent="Đang mở khóa…";
+  try{localStorage.setItem("orangestories-chapter-unlocked:"+gate.dataset.gateKey,"1")}catch(_){}
+  gate.classList.add("is-unlocked");
+  const bar=root.querySelector("#chapterGateBar");if(bar)bar.remove();
+  gate.querySelector(".chapter-gate-shade")?.remove();
+  gate.querySelector(".chapter-gate-blurred")?.classList.add("is-unlocked");
+  const slot=adSlots.chapter_unlock;let last=0;
+  try{last=Number(sessionStorage.getItem("orange-social-unlock-last")||0)}catch(_){}
+  if(slot?.enabled&&slot.ad_code&&Date.now()-last>10*60*1000){
+   try{sessionStorage.setItem("orange-social-unlock-last",String(Date.now()))}catch(_){}
+   window.setTimeout(()=>runAdCode(document.body,slot,"chapter_unlock",{global:true}),250);
+  }
  });
 }
 
@@ -224,7 +221,7 @@ async function renderStory(){
  const updateReadingProgress=()=>{if(!progressBar)return;const max=document.documentElement.scrollHeight-window.innerHeight;const value=max>0?Math.min(100,Math.max(0,(window.scrollY/max)*100)):0;progressBar.style.width=value+"%";};
  window.addEventListener("scroll",updateReadingProgress,{passive:true});updateReadingProgress();
  $("#saveBtn")?.addEventListener("click",()=>{let list=JSON.parse(localStorage.getItem("orangestories-saved")||"[]");list=list.includes(post.id)?list.filter(x=>x!==post.id):[...list,post.id];localStorage.setItem("orangestories-saved",JSON.stringify(list));$("#saveBtn").textContent=list.includes(post.id)?"♥ Saved":"♡ Save story"});
- $("#shareBtn")?.addEventListener("click",async()=>{try{await navigator.share({title:post.title,url:location.href})}catch(e){try{await navigator.clipboard.writeText(location.href);$("#shareBtn").textContent="Link copied"}catch(_){}}});
+ $("#shareBtn")?.addEventListener("click",async()=>{const shareUrl="https://lwrvjzaichaowsfhdnma.supabase.co/functions/v1/story-og?slug="+encodeURIComponent(post.slug)+"&chapter="+(activeIndex+1);try{if(navigator.share){await navigator.share({title:post.title,url:shareUrl})}else{await navigator.clipboard.writeText(shareUrl);$("#shareBtn").textContent="Link copied"}}catch(e){if(e?.name!=="AbortError"){try{await navigator.clipboard.writeText(shareUrl);$("#shareBtn").textContent="Link copied"}catch(_){}}}});
  let size=19;$("#fontUp")?.addEventListener("click",()=>{size=Math.min(27,size+1);$("#chapterText").style.fontSize=size+"px"});$("#fontDown")?.addEventListener("click",()=>{size=Math.max(15,size-1);$("#chapterText").style.fontSize=size+"px"});
 }
 document.addEventListener("DOMContentLoaded",async()=>{
