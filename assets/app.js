@@ -29,12 +29,16 @@ function runAdCode(node,slot,key,{global=false}={}) {
  const template=document.createElement("template");
  template.innerHTML=String(slot.ad_code);
  const children=[...template.content.childNodes];
+ // Insert containers/markup first so provider scripts can find their target IDs.
+ if(!global){
+  for(const child of children){
+   if(child.nodeType!==Node.ELEMENT_NODE||child.tagName!=="SCRIPT")target.appendChild(child.cloneNode(true));
+  }
+ }
+ // Then execute scripts in their original order (inline config before loader).
  let scriptIndex=0;
  for(const child of children){
-  if(child.nodeType!==Node.ELEMENT_NODE||child.tagName!=="SCRIPT"){
-   if(!global)target.appendChild(child.cloneNode(true));
-   continue;
-  }
+  if(child.nodeType!==Node.ELEMENT_NODE||child.tagName!=="SCRIPT")continue;
   const script=document.createElement("script");
   for(const attr of [...child.attributes])script.setAttribute(attr.name,attr.value);
   script.dataset.orangeAd=key+"-"+(scriptIndex++);
