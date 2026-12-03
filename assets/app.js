@@ -37,7 +37,17 @@ function runAdCode(node,slot,key,{global=false}={}){
   node.hidden=true;node.dataset.adStatus="loading";recordAdMetric(key,"requested");
  }
  let observer=null,finished=false,scriptFailures=0;
- const cleanup=()=>{if(observer){observer.disconnect();observer=null;}};
+ // Listen in capture phase BEFORE the ad provider injects its iframe. This
+ // avoids missing a fast iframe load between MutationObserver callbacks.
+ const onCreativeFrameLoad=e=>{
+  const frame=e.target;
+  if(frame&&frame.tagName==="IFRAME"&&node.contains(frame)){
+   frame.dataset.orangeFrameLoaded="1";
+   finish("loaded");
+  }
+ };
+ if(!global)node.addEventListener("load",onCreativeFrameLoad,true);
+ const cleanup=()=>{if(observer){observer.disconnect();observer=null;}if(!global)node.removeEventListener("load",onCreativeFrameLoad,true);};
  const finish=(status)=>{if(finished)return;finished=true;cleanup();if(global){recordAdMetric(key,status==="loaded"?"script_loaded":status);return;}
   if(!node.isConnected)return;
   if(status==="loaded"){node.hidden=false;node.dataset.adStatus="loaded";recordAdMetric(key,"loaded");if(key==="home_top")fitLeaderboard(node);watchAdViewability(node,key);}
@@ -60,9 +70,8 @@ function runAdCode(node,slot,key,{global=false}={}){
    const frame=node.querySelector("iframe");
    if(frame&&!frame.dataset.orangeLoadWatch){
     frame.dataset.orangeLoadWatch="1";
-    frame.addEventListener("load",()=>{frame.dataset.orangeFrameLoaded="1";if(creativeReady())finish("loaded");},{once:true});
-    // Some ad frames can finish before the observer attaches.
-    if(frame.contentWindow&&frame.dataset.orangeFrameLoaded==="1")finish("loaded");
+    // The parent capture listener was registered before provider scripts ran.
+    if(frame.dataset.orangeFrameLoaded==="1")finish("loaded");
    }
    if(creativeReady())finish("loaded");
   });
@@ -274,8 +283,8 @@ async function renderStory(){
  const audio=post.audio_youtube_url?'<p class="audio-note"><a href="'+escapeHTML(post.audio_youtube_url)+'" target="_blank" rel="noopener noreferrer">Listen to the story audio ↗</a></p>':"";
  const rawChapterContent=current?safeRichText(chapterRowsToContent(current)):"<p>Chapters will be available soon. Please check back later.</p>";
  const chapterGateKey=post.id+":"+(current?.id||activeIndex+1);
- const chapterWithInline=insertChapterAdMarker(rawChapterContent,0.30,"story_inline");
- const chapterWithBottom=insertChapterAdMarker(chapterWithInline,0.68,"story_bottom");
+ const chapterWithInline=insertChapterAdMarker(rawChapterContent,0.25,"story_inline");
+ const chapterWithBottom=insertChapterAdMarker(chapterWithInline,0.70,"story_bottom");
  const chapterContent=buildChapterGate(chapterWithBottom,chapterGateKey);
  const chapterTitle=current?current.title:"Coming soon";
  const total=chapters.length;
