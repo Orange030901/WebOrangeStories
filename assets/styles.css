@@ -270,3 +270,17 @@
 [data-ad-slot="home_top"]{min-height:0}
 @media(max-width:760px){[data-ad-slot="home_top"]{display:none!important}.home-inline-slot{margin:10px auto 18px}.reader-sidebar-ad{display:none!important}}
 @media(min-width:761px) and (max-width:1180px){.reader-sidebar-ad{display:none!important}}
+
+/* Final responsive visibility rules: all configured slots remain reachable on mobile. */
+.ad-slot[hidden]{display:none!important}
+.chapter-inline-ad{display:block!important;width:min(468px,100%);max-width:468px;min-height:0;margin:26px auto;padding:0;border:0;background:transparent;text-align:center}
+.chapter-inline-ad[data-ad-slot="story_bottom"]{width:min(300px,100%);max-width:300px}
+.chapter-inline-ad[data-ad-slot="story_bottom"] iframe{width:300px!important;height:250px!important;max-width:100%!important}
+.reader-sidebar-ad{display:block!important;width:160px;max-width:160px;margin:18px auto 24px}
+.reader-sidebar-ad iframe{width:160px!important;height:600px!important;max-width:160px!important}
+@media(max-width:1180px){.reader-sidebar-ad{display:block!important}}
+@media(max-width:760px){
+ [data-ad-slot="home_top"]{display:block!important;width:100%;max-width:100%;margin:12px auto 18px}
+ .reader-sidebar-ad{display:block!important;margin:16px auto 22px}
+ .chapter-inline-ad{margin:20px auto}
+}
