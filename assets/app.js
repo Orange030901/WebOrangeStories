@@ -25,8 +25,10 @@ async function loadAdSlots(){
 }
 function mountAdSlots(root=document){
  root.querySelectorAll("[data-ad-slot]").forEach(node=>{
-  const slot=adSlots[node.dataset.adSlot];
-  if(!slot||!slot.ad_code){node.hidden=true;node.replaceChildren();return}
+  const key=node.dataset.adSlot;
+  if(key==="chapter_unlock")return;
+  const slot=adSlots[key];
+  if(!slot||!slot.ad_code||!slot.enabled){node.hidden=true;node.replaceChildren();return}
   node.hidden=false;node.replaceChildren();
   const frame=document.createElement("iframe");frame.title=slot.label||"Advertisement";frame.loading="lazy";
   frame.referrerPolicy="strict-origin-when-cross-origin";frame.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms");
@@ -35,6 +37,22 @@ function mountAdSlots(root=document){
   node.appendChild(frame);
  });
 }
+function mountChapterUnlockAd(root=document){
+ const node=root.querySelector("#chapterUnlockAd");
+ const slot=adSlots.chapter_unlock;
+ if(!node||!slot||!slot.enabled){if(node)node.hidden=true;return}
+ node.hidden=false;node.replaceChildren();
+ node.style.width="320px";node.style.maxWidth="100%";node.style.height="70px";
+ const setup=document.createElement("script");
+ setup.text="window.atOptions={key:'c85dc5e368e2ba2bacb3db4a1aad3833',format:'iframe',height:50,width:320,params:{}};";
+ document.head.appendChild(setup);
+ const script=document.createElement("script");
+ script.dataset.cfasync="false";script.async=true;
+ script.src="https://bauval.org/22/c85dc5e368e2ba2bacb3db4a1aad3833";
+ script.onerror=()=>{node.dataset.adError="1";console.warn("Adsterra chapter unlock ad failed to load")};
+ node.appendChild(script);
+}
+
 function buildChapterGate(html,key){
  try{
   if(localStorage.getItem("orangestories-chapter-unlocked:"+key)==="1")return html;
@@ -48,7 +66,7 @@ function buildChapterGate(html,key){
  if(!locked)return html;
  return visible+
   '<section class="chapter-gate" data-gate-key="'+escapeHTML(key)+'"><div class="chapter-gate-blurred">'+locked+'</div><div class="chapter-gate-shade"><span class="chapter-gate-lock">🔒</span><strong>Phần còn lại của chương đang khóa</strong><small>Hiển thị quảng cáo ngắn để tiếp tục đọc</small></div></section>'+
-  '<div class="chapter-gate-bar" id="chapterGateBar"><div class="chapter-gate-icon">🔒</div><div class="chapter-gate-copy"><strong>Phần còn lại của chương đang khóa</strong><small id="chapterGateMessage">Xem quảng cáo bên dưới rồi nhấn mở khóa để tiếp tục đọc.</small></div><div class="chapter-unlock-ad" data-ad-slot="chapter_unlock" aria-label="Quảng cáo"></div><button type="button" class="chapter-gate-button" id="chapterGateStart">Mở khóa</button></div>';
+  '<div class="chapter-gate-bar" id="chapterGateBar"><div class="chapter-gate-icon">🔒</div><div class="chapter-gate-copy"><strong>Phần còn lại của chương đang khóa</strong><small id="chapterGateMessage">Quảng cáo hiển thị ở phía trên. Không cần nhấp vào quảng cáo để mở khóa.</small></div><div class="chapter-unlock-ad" id="chapterUnlockAd" aria-label="Quảng cáo"></div><button type="button" class="chapter-gate-button" id="chapterGateStart">Mở khóa</button></div>';
 }
 function attachChapterGate(root){
  const gate=root.querySelector(".chapter-gate");if(!gate)return;
@@ -59,10 +77,10 @@ function attachChapterGate(root){
   button.disabled=true;
   let remaining=15;
   button.textContent=remaining+"s";
-  if(message)message.textContent="Đang hiển thị quảng cáo. Nội dung sẽ tự mở sau "+remaining+" giây.";
+  if(message)message.textContent="Đang chờ hết thời gian mở khóa. Còn "+remaining+" giây.";
   const timer=window.setInterval(()=>{
    remaining-=1;
-   if(remaining>0){button.textContent=remaining+"s";if(message)message.textContent="Đang hiển thị quảng cáo. Còn "+remaining+" giây.";return;}
+   if(remaining>0){button.textContent=remaining+"s";if(message)message.textContent="Đang chờ mở khóa. Còn "+remaining+" giây.";return;}
    window.clearInterval(timer);
    try{localStorage.setItem("orangestories-chapter-unlocked:"+gate.dataset.gateKey,"1")}catch(_){}
    gate.classList.add("is-unlocked");
@@ -204,14 +222,14 @@ async function renderStory(){
  '<header class="reader-head">'+(post.image_url?'<img class="reader-cover" src="'+escapeHTML(post.image_url)+'" alt="'+escapeHTML(post.title)+'">':"")+
  '<div class="meta">'+escapeHTML(post.category||"Story")+' · '+escapeHTML(dateLabel(post.published_at||post.created_at))+' · '+total+' chapter'+(total===1?"":"s")+'</div><h1>'+escapeHTML(post.title)+'</h1><p>'+escapeHTML(metaDescription)+'</p>'+
  '<div class="reader-tools"><button class="tool-btn" id="saveBtn">'+(saved.includes(post.id)?"♥ Saved":"♡ Save story")+'</button><button class="tool-btn" id="shareBtn">↗ Share</button><button class="tool-btn" id="fontDown">A−</button><button class="tool-btn" id="fontUp">A+</button></div></header>'+
- intro+audio+'<div class="reader-layout"><section class="reader-main"><div class="ad-slot" data-ad-slot="story_top"></div><div class="adsterra-unit adsterra-300x250" id="adsterra-300x250"></div>'+
+ intro+audio+'<div class="reader-layout"><section class="reader-main">'+
  (total?'<div class="chapter-nav">'+nav("prevChapter","prev","← Previous",activeIndex===0)+'<span class="meta">CHAPTER '+(activeIndex+1)+' OF '+total+'</span>'+nav("nextChapter","next","Next →",activeIndex===total-1)+'</div>':"")+
- '<article class="chapter-text" id="chapterText">'+(current&&current.image_url?'<img class="chapter-lead-image" src="'+escapeHTML(current.image_url)+'" alt="'+escapeHTML(chapterTitle)+'" loading="eager">':"")+'<h2>'+escapeHTML(chapterTitle)+'</h2>'+chapterContent+'</article><div class="ad-slot" data-ad-slot="story_inline"></div><div class="adsterra-unit adsterra-320x50" id="adsterra-320x50"></div><div class="adsterra-native" id="container-88c0b441551c0dd11ce7b484cea8dca4"></div>'+
+ '<article class="chapter-text" id="chapterText">'+(current&&current.image_url?'<img class="chapter-lead-image" src="'+escapeHTML(current.image_url)+'" alt="'+escapeHTML(chapterTitle)+'" loading="eager">':"")+'<h2>'+escapeHTML(chapterTitle)+'</h2>'+chapterContent+'</article>'+
  (total?'<div class="chapter-nav chapter-nav-bottom">'+nav("prevBottom","prev","← Previous chapter",activeIndex===0)+nav("nextBottom","next","Next chapter →",activeIndex===total-1)+'</div>':"")+
- '<div class="ad-slot" data-ad-slot="story_bottom"></div></section><aside class="reader-sidebar"><div class="reader-sidebar-card"><div class="reader-sidebar-title"><span>▤</span><strong>'+escapeHTML(post.title)+'</strong></div><div class="reader-sidebar-label"><span>TABLE OF CONTENTS</span><span>'+total+'</span></div><div class="adsterra-unit adsterra-160x300" id="adsterra-160x300"></div><nav class="reader-chapter-list" aria-label="Table of contents">'+chapters.map((c,i)=>'<a class="'+(i===activeIndex?'active':'')+'" href="story.html?slug='+encodeURIComponent(post.slug)+'&chapter='+(i+1)+'"><span class="chapter-number">'+String(i+1).padStart(2,"0")+'</span><span class="chapter-name">Chapter '+(i+1)+' — '+escapeHTML(c.title)+'</span></a>').join("")+'</nav></div></aside></div><h2 class="more-heading">More stories to explore</h2><div class="story-grid">'+stories.filter(x=>x.id!==post.id).slice(0,3).map(card).join("")+'</div>'+
+ '<div class="ad-slot" data-ad-slot="story_bottom"></div></section><aside class="reader-sidebar"><div class="reader-sidebar-card"><div class="reader-sidebar-title"><span>▤</span><strong>'+escapeHTML(post.title)+'</strong></div><div class="reader-sidebar-label"><span>TABLE OF CONTENTS</span><span>'+total+'</span></div><nav class="reader-chapter-list" aria-label="Table of contents">'+chapters.map((c,i)=>'<a class="'+(i===activeIndex?'active':'')+'" href="story.html?slug='+encodeURIComponent(post.slug)+'&chapter='+(i+1)+'"><span class="chapter-number">'+String(i+1).padStart(2,"0")+'</span><span class="chapter-name">Chapter '+(i+1)+' — '+escapeHTML(c.title)+'</span></a>').join("")+'</nav></div></aside></div><h2 class="more-heading">More stories to explore</h2><div class="story-grid">'+stories.filter(x=>x.id!==post.id).slice(0,3).map(card).join("")+'</div>'+
  (total?'<div class="reader-sticky-nav" role="navigation" aria-label="Chapter navigation"><button class="tool-btn" id="stickyPrev" '+(activeIndex===0?'disabled':'')+'>← Previous</button><span>Chapter '+(activeIndex+1)+' / '+total+'</span><button class="button" id="stickyNext" '+(activeIndex===total-1?'disabled':'')+'>Next chapter →</button></div>':"");
  mountAdSlots(host);
- mountAdsterraUnits(host);
+ mountChapterUnlockAd(host);
  attachChapterGate(host);
  const go=n=>{if(n>=0&&n<total)location.href="story.html?slug="+encodeURIComponent(post.slug)+"&chapter="+(n+1)};
  ["prevChapter","prevBottom"].forEach(id=>$("#"+id)?.addEventListener("click",()=>go(activeIndex-1)));
