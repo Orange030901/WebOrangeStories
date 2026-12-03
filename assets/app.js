@@ -35,6 +35,74 @@ function mountAdSlots(root=document){
   node.appendChild(frame);
  });
 }
+function buildChapterGate(html,key){
+ try{
+  if(localStorage.getItem("orangestories-chapter-unlocked:"+key)==="1")return html;
+ }catch(_){}
+ const parsed=document.createElement("div");parsed.innerHTML=html;
+ const blocks=Array.from(parsed.children);
+ if(blocks.length<2)return html;
+ const visibleCount=Math.max(1,Math.ceil(blocks.length*0.35));
+ const visible=blocks.slice(0,visibleCount).map(n=>n.outerHTML).join("");
+ const locked=blocks.slice(visibleCount).map(n=>n.outerHTML).join("");
+ if(!locked)return html;
+ return visible+
+  '<section class="chapter-gate" data-gate-key="'+escapeHTML(key)+'"><div class="chapter-gate-blurred">'+locked+'</div><div class="chapter-gate-shade"><span class="chapter-gate-lock">🔒</span><strong>Phần còn lại của chương đang khóa</strong><small>Hiển thị quảng cáo ngắn để tiếp tục đọc</small></div></section>'+
+  '<div class="chapter-gate-bar" id="chapterGateBar"><div class="chapter-gate-icon">🔒</div><div class="chapter-gate-copy"><strong>Phần còn lại của chương đang khóa</strong><small id="chapterGateMessage">Bắt đầu hiển thị quảng cáo để mở khóa đọc tiếp.</small></div><button type="button" class="chapter-gate-button" id="chapterGateStart">Mở khóa</button></div>';
+}
+function attachChapterGate(root){
+ const gate=root.querySelector(".chapter-gate");if(!gate)return;
+ const button=root.querySelector("#chapterGateStart"),message=root.querySelector("#chapterGateMessage");
+ if(!button)return;
+ button.addEventListener("click",()=>{
+  if(button.disabled)return;
+  button.disabled=true;
+  let remaining=15;
+  button.textContent=remaining+"s";
+  if(message)message.textContent="Đang hiển thị quảng cáo. Nội dung sẽ tự mở sau "+remaining+" giây.";
+  const timer=window.setInterval(()=>{
+   remaining-=1;
+   if(remaining>0){button.textContent=remaining+"s";if(message)message.textContent="Đang hiển thị quảng cáo. Còn "+remaining+" giây.";return;}
+   window.clearInterval(timer);
+   try{localStorage.setItem("orangestories-chapter-unlocked:"+gate.dataset.gateKey,"1")}catch(_){}
+   gate.classList.add("is-unlocked");
+   const bar=root.querySelector("#chapterGateBar");if(bar)bar.remove();
+   gate.querySelector(".chapter-gate-shade")?.remove();
+   gate.querySelector(".chapter-gate-blurred")?.classList.add("is-unlocked");
+  },1000);
+ });
+}
+function mountAdsterraUnits(root=document){
+ const configs=[
+  {id:"adsterra-300x250",key:"24a3749696694fdea5849d1e6bffe79a",width:300,height:250,src:"https://bauval.org/22/24a3749696694fdea5849d1e6bffe79a"},
+  {id:"adsterra-160x300",key:"615651dfd11f2e8492b7239bb6ceb308",width:160,height:300,src:"https://bauval.org/22/615651dfd11f2e8492b7239bb6ceb308"},
+  {id:"adsterra-320x50",key:"c85dc5e368e2ba2bacb3db4a1aad3833",width:320,height:50,src:"https://bauval.org/22/c85dc5e368e2ba2bacb3db4a1aad3833"}
+ ];
+ const jobs=configs.map(cfg=>{
+  const node=root.querySelector("#"+cfg.id);if(!node||node.dataset.loaded==="1")return null;
+  node.dataset.loaded="1";node.style.width=cfg.width+"px";node.style.height=cfg.height+"px";
+  node.style.maxWidth="100%";node.style.margin="22px auto";node.style.overflow="hidden";
+  return cfg;
+ }).filter(Boolean);
+ const loadNext=index=>{
+  if(index>=jobs.length){
+   const native=root.querySelector("#container-88c0b441551c0dd11ce7b484cea8dca4");
+   if(native&&native.dataset.loaded!=="1"){
+    native.dataset.loaded="1";
+    const script=document.createElement("script");script.async=true;script.fetchPriority="high";script.dataset.cfasync="false";script.src="https://bauval.org/21/88c0b441551c0dd11ce7b484cea8dca4";native.parentNode.insertBefore(script,native);
+   }
+   return;
+  }
+  const cfg=jobs[index],node=root.querySelector("#"+cfg.id);
+  const setup=document.createElement("script");
+  setup.text="window.atOptions={key:"+JSON.stringify(cfg.key)+",format:'iframe',height:"+cfg.height+",width:"+cfg.width+",params:{}};";
+  document.head.appendChild(setup);
+  const script=document.createElement("script");script.dataset.cfasync="false";script.async=false;script.src=cfg.src;
+  script.onload=()=>loadNext(index+1);script.onerror=()=>loadNext(index+1);
+  node.appendChild(script);
+ };
+ loadNext(0);
+}
 function getViewSessionId(){
  try{
   let id=sessionStorage.getItem("orangestories-view-session");
@@ -126,7 +194,9 @@ async function renderStory(){
  const saved=JSON.parse(localStorage.getItem("orangestories-saved")||"[]");
  const intro=post.skip_intro?"":(post.intro_content?'<section class="story-intro">'+safeRichText(post.intro_content)+'</section>':"");
  const audio=post.audio_youtube_url?'<p class="audio-note"><a href="'+escapeHTML(post.audio_youtube_url)+'" target="_blank" rel="noopener noreferrer">Listen to the story audio ↗</a></p>':"";
- const chapterContent=current?safeRichText(chapterRowsToContent(current)):"<p>Chapters will be available soon. Please check back later.</p>";
+ const rawChapterContent=current?safeRichText(chapterRowsToContent(current)):"<p>Chapters will be available soon. Please check back later.</p>";
+ const chapterGateKey=post.id+":"+(current?.id||activeIndex+1);
+ const chapterContent=activeIndex>0?buildChapterGate(rawChapterContent,chapterGateKey):rawChapterContent;
  const chapterTitle=current?current.title:"Coming soon";
  const total=chapters.length;
  const nav=(id,dir,label,disabled)=>'<button class="tool-btn" id="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
@@ -141,6 +211,8 @@ async function renderStory(){
  '<div class="ad-slot" data-ad-slot="story_bottom"></div></section><aside class="reader-sidebar"><div class="reader-sidebar-card"><div class="reader-sidebar-title"><span>▤</span><strong>'+escapeHTML(post.title)+'</strong></div><div class="reader-sidebar-label"><span>TABLE OF CONTENTS</span><span>'+total+'</span></div><nav class="reader-chapter-list" aria-label="Table of contents">'+chapters.map((c,i)=>'<a class="'+(i===activeIndex?'active':'')+'" href="story.html?slug='+encodeURIComponent(post.slug)+'&chapter='+(i+1)+'"><span class="chapter-number">'+String(i+1).padStart(2,"0")+'</span><span class="chapter-name">Chapter '+(i+1)+' — '+escapeHTML(c.title)+'</span></a>').join("")+'</nav></div></aside></div><h2 class="more-heading">More stories to explore</h2><div class="story-grid">'+stories.filter(x=>x.id!==post.id).slice(0,3).map(card).join("")+'</div>'+
  (total?'<div class="reader-sticky-nav" role="navigation" aria-label="Chapter navigation"><button class="tool-btn" id="stickyPrev" '+(activeIndex===0?'disabled':'')+'>← Previous</button><span>Chapter '+(activeIndex+1)+' / '+total+'</span><button class="button" id="stickyNext" '+(activeIndex===total-1?'disabled':'')+'>Next chapter →</button></div>':"");
  mountAdSlots(host);
+ mountAdsterraUnits(host);
+ attachChapterGate(host);
  const go=n=>{if(n>=0&&n<total)location.href="story.html?slug="+encodeURIComponent(post.slug)+"&chapter="+(n+1)};
  ["prevChapter","prevBottom"].forEach(id=>$("#"+id)?.addEventListener("click",()=>go(activeIndex-1)));
  ["nextChapter","nextBottom","stickyNext"].forEach(id=>$("#"+id)?.addEventListener("click",()=>go(activeIndex+1)));
