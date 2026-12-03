@@ -36,7 +36,7 @@ function runAdCode(node,slot,key,{global=false}={}){
   staticNodes.forEach(child=>target.appendChild(child.cloneNode(true)));
   node.hidden=true;node.dataset.adStatus="loading";recordAdMetric(key,"requested");
  }
- let observer=null,finished=false,scriptLoads=0;
+ let observer=null,finished=false,scriptFailures=0;
  const cleanup=()=>{if(observer){observer.disconnect();observer=null;}};
  const finish=(status)=>{if(finished)return;finished=true;cleanup();if(global){recordAdMetric(key,status==="loaded"?"script_loaded":status);return;}
   if(!node.isConnected)return;
@@ -79,13 +79,13 @@ function runAdCode(node,slot,key,{global=false}={}){
    if(document.querySelector('script[data-orange-ad="'+script.dataset.orangeAd+'"]'))continue;
    if(child.src){
     await new Promise(resolve=>{
-     let done=false;const complete=ok=>{if(done)return;done=true;if(!ok)scriptLoads--;else scriptLoads++;resolve();};
+     let done=false;const complete=ok=>{if(done)return;done=true;if(!ok)scriptFailures++;resolve();};
      script.onload=()=>complete(true);script.onerror=()=>complete(false);script.src=child.src;target.appendChild(script);
-     scriptLoads++;window.setTimeout(()=>complete(false),12000);
+     window.setTimeout(()=>complete(false),12000);
     });
    }else{script.textContent=child.textContent||"";target.appendChild(script);}
   }
-  if(global){finish(scriptLoads===scripts.filter(x=>x.src).length?"loaded":"error");return;}
+  if(global){finish(scriptFailures===0?"loaded":"error");return;}
   if(!scripts.length&&creativeReady()){finish("loaded");return;}
   const began=Date.now(),poll=()=>{
    if(finished||!node.isConnected)return;
