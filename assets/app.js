@@ -40,7 +40,7 @@ function runAdCode(node,slot,key,{global=false}={}){
  const cleanup=()=>{if(observer){observer.disconnect();observer=null;}};
  const finish=(status)=>{if(finished)return;finished=true;cleanup();if(global){recordAdMetric(key,status==="loaded"?"script_loaded":status);return;}
   if(!node.isConnected)return;
-  if(status==="loaded"){node.hidden=false;node.dataset.adStatus="loaded";recordAdMetric(key,"loaded");watchAdViewability(node,key);}
+  if(status==="loaded"){node.hidden=false;node.dataset.adStatus="loaded";recordAdMetric(key,"loaded");if(key==="home_top")fitLeaderboard(node);watchAdViewability(node,key);}
   else{node.hidden=true;node.dataset.adStatus=status;recordAdMetric(key,status);node.replaceChildren();}
  };
  const creativeReady=()=>{
@@ -96,9 +96,26 @@ function runAdCode(node,slot,key,{global=false}={}){
   window.setTimeout(poll,250);
  }).catch(error=>{console.warn("OrangeStories ad loader:",error);finish("error");});
 }
+function fitLeaderboard(node){
+ const frame=node?.querySelector("iframe");if(!frame)return;
+ const apply=()=>{
+  const width=Math.max(280,node.clientWidth||window.innerWidth-24);
+  const scale=Math.min(1,width/728);
+  frame.style.setProperty("width","728px","important");
+  frame.style.setProperty("height","90px","important");
+  frame.style.setProperty("max-width","none","important");
+  frame.style.setProperty("transform","scale("+scale+")","important");
+  frame.style.setProperty("transform-origin","top left","important");
+  frame.style.setProperty("margin","0","important");
+  node.style.height=(90*scale)+"px";
+  node.style.overflow="hidden";
+ };
+ apply();
+ if(!node.dataset.orangeFitResize){node.dataset.orangeFitResize="1";window.addEventListener("resize",apply,{passive:true});}
+}
 function observeLazyAd(node,key,slot){if(node.dataset.adObserved)return;node.dataset.adObserved="1";const start=()=>{if(node.dataset.adStarted)return;node.dataset.adStarted="1";runAdCode(node,slot,key);};if(!("IntersectionObserver" in window)){start();return;}const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();start();}},{rootMargin:"500px 0px",threshold:0});observer.observe(node);}
 function armHomePopunder(node,slot){if(window.__orangePopunderArmed)return;window.__orangePopunderArmed=true;const activate=e=>{if(window.__orangePopunderLoaded||!node.isConnected)return;const target=e.target?.closest?.(".story-card a, .hero .button");if(!target)return;let last=0;try{last=Number(sessionStorage.getItem("orange-global-ad-last")||0)}catch(_){}if(Date.now()-last<15*60*1000)return;try{sessionStorage.setItem("orange-global-ad-last",String(Date.now()))}catch(_){}window.__orangePopunderLoaded=true;document.removeEventListener("click",activate,true);runAdCode(node,slot,"home_bottom",{global:true});};document.addEventListener("click",activate,true);}
-function mountAdSlots(root=document){root.querySelectorAll("[data-ad-slot]").forEach(node=>{const key=node.dataset.adSlot;if(key==="chapter_unlock")return;const slot=adSlots[key];if(!slot||!slot.ad_code||!slot.enabled){node.hidden=true;node.replaceChildren();return;}if(node.dataset.adMounted)return;node.dataset.adMounted="1";node.replaceChildren();node.style.minHeight="0";if((key==="home_top"&&window.matchMedia("(max-width:760px)").matches)||(key==="story_sidebar_160"&&window.matchMedia("(max-width:1180px)").matches)){node.hidden=true;return;}if(key==="home_bottom"){node.hidden=true;armHomePopunder(node,slot);return;}if(key==="story_inline"||key==="story_sidebar_160"||key==="home_inline"){observeLazyAd(node,key,slot);return;}node.hidden=key!=="chapter_six";runAdCode(node,slot,key);});}
+function mountAdSlots(root=document){root.querySelectorAll("[data-ad-slot]").forEach(node=>{const key=node.dataset.adSlot;if(key==="chapter_unlock")return;const slot=adSlots[key];if(!slot||!slot.ad_code||!slot.enabled){node.hidden=true;node.replaceChildren();return;}if(node.dataset.adMounted)return;node.dataset.adMounted="1";node.replaceChildren();node.style.minHeight="0";if(key==="home_bottom"){node.hidden=true;armHomePopunder(node,slot);return;}if(key==="story_inline"||key==="story_sidebar_160"||key==="home_inline"){observeLazyAd(node,key,slot);return;}node.hidden=key!=="chapter_six";runAdCode(node,slot,key);});}
 function triggerSocialBar(slot){if(!slot?.enabled||!slot.ad_code)return;let last=0;try{last=Number(sessionStorage.getItem("orange-global-ad-last")||0)}catch(_){}if(Date.now()-last<15*60*1000)return;try{sessionStorage.setItem("orange-global-ad-last",String(Date.now()))}catch(_){}window.setTimeout(()=>runAdCode(document.body,slot,"chapter_unlock",{global:true}),250);}
 function mountChapterUnlockAd(){const slot=adSlots.chapter_unlock;if(!slot||!slot.enabled||!slot.ad_code)return;let pending=false;try{pending=sessionStorage.getItem("orange-social-next")==="1";if(pending)sessionStorage.removeItem("orange-social-next");}catch(_){}if(pending&&!window.__orangeNextSocialTriggered){window.__orangeNextSocialTriggered=true;triggerSocialBar(slot);}}
 function insertChapterAdMarker(html,ratio,slotKey){
@@ -257,7 +274,9 @@ async function renderStory(){
  const audio=post.audio_youtube_url?'<p class="audio-note"><a href="'+escapeHTML(post.audio_youtube_url)+'" target="_blank" rel="noopener noreferrer">Listen to the story audio ↗</a></p>':"";
  const rawChapterContent=current?safeRichText(chapterRowsToContent(current)):"<p>Chapters will be available soon. Please check back later.</p>";
  const chapterGateKey=post.id+":"+(current?.id||activeIndex+1);
- const chapterContent=buildChapterGate(insertChapterAdMarker(rawChapterContent,0.30,"story_inline"),chapterGateKey);
+ const chapterWithInline=insertChapterAdMarker(rawChapterContent,0.30,"story_inline");
+ const chapterWithBottom=insertChapterAdMarker(chapterWithInline,0.68,"story_bottom");
+ const chapterContent=buildChapterGate(chapterWithBottom,chapterGateKey);
  const chapterTitle=current?current.title:"Coming soon";
  const total=chapters.length;
  const nav=(id,dir,label,disabled)=>'<button class="tool-btn" id="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
