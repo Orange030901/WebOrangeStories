@@ -57,11 +57,8 @@ ${safeImage?`<meta property="og:image" content="${esc(safeImage)}"><meta propert
  }
 }
 const shareRoot=path.join(ROOT,"s");await fs.mkdir(shareRoot,{recursive:true});
-for(const entry of await fs.readdir(shareRoot,{withFileTypes:true})){
- if(!entry.isDirectory()||generated.has(entry.name))continue;
- const file=path.join(shareRoot,entry.name,"index.html");
- try{const old=await fs.readFile(file,"utf8");if(old.includes("ORANGESTORIES_GENERATED_SHARE_PAGE"))await fs.rm(path.join(shareRoot,entry.name),{recursive:true,force:true})}catch{}
-}
+// Keep previously generated share routes so old links do not disappear when a post is unpublished or its slug changes.
+// When an old slug is stored in the CMS aliases field, the loop above refreshes that URL to the current canonical story.
 await fs.writeFile(path.join(shareRoot,"share-manifest.json"),JSON.stringify({generatedAt:new Date().toISOString(),count:manifest.length,stories:manifest},null,2)+"\n","utf8");
 console.log(`Generated ${manifest.length} share pages from published CMS stories.`);
 console.log(`Cover images present: ${manifest.filter(x=>x.hasCover).length}/${manifest.length}.`);
