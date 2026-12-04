@@ -69,7 +69,7 @@ for(const post of posts){
 ${socialCover?`<meta property="og:image" content="${esc(coverUrl)}"><meta property="og:image:secure_url" content="${esc(coverUrl)}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(coverUrl)}">`:'<meta name="twitter:card" content="summary">'}
 <meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}">
 <link rel="stylesheet" href="/WebOrangeStories/assets/styles.css?v=20261204-single-story-url">
-<script>history.replaceState(null,"",location.pathname+"?slug="+encodeURIComponent("CANONICAL_SLUG_PLACEHOLDER")+location.hash);</script>
+<script>history.replaceState(null,"",location.pathname+"?slug="+encodeURIComponent(${JSON.stringify(canonicalSlug)})+location.hash);</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/dompurify@3.3.1/dist/purify.min.js"></script><script src="/WebOrangeStories/assets/supabase-config.js"></script><script defer src="/WebOrangeStories/assets/app.js?v=20261204-single-story-url"></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4077464206821075" crossorigin="anonymous"></script>
 </head><body>
