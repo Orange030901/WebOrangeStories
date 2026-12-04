@@ -1,23 +1,7 @@
 {
-  "generatedAt": "2026-12-04T22:21:50.826Z",
+  "generatedAt": "2026-12-04T23:20:53.626Z",
   "count": 21,
   "stories": [
-    {
-      "slug": "for-429-nights-i-ignored-my-wife-s-door-on-the-430th-i-heard-her-praying-for-me",
-      "canonicalSlug": "for-429-nights-i-ignored-my-wife-s-door-on-the-430th-i-heard-her-praying-for-me",
-      "routeSlug": "for-429-nights-i-ignored-my-wife-s-door-on-the-430th-i-heard-her-praying-for-me",
-      "title": "\"For 429 Nights, I Ignored My Wife's Door. On the 430th, I Heard Her Praying for Me.\"",
-      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/for-429-nights-i-ignored-my-wife-s-door-on-the-430th-i-heard-her-praying-for-me/",
-      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=for-429-nights-i-ignored-my-wife-s-door-on-the-430th-i-heard-her-praying-for-me",
-      "isAlias": false,
-      "hasCover": true,
-      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/for-429-nights-i-ignored-my-wife-s-door-on-the-430th-i-heard-her-praying-for-me/cover-d8627038ec189197.jpg",
-      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/878774d2-7f47-4c95-bd95-69b58b6ad11b-938565112_122140403426950353_1338652537420633526_n.jpg",
-      "coverWidth": 1200,
-      "coverHeight": 630,
-      "sourceWidth": 1086,
-      "sourceHeight": 1448
-    },
     {
       "slug": "he-walked-past-his-newborn-triplets-without-a-glance-then-demanded-the-house-i-said-absolutely",
       "canonicalSlug": "he-walked-past-his-newborn-triplets-without-a-glance-then-demanded-the-house-i-said-absolutely",
@@ -33,6 +17,22 @@
       "coverHeight": 630,
       "sourceWidth": 1200,
       "sourceHeight": 1600
+    },
+    {
+      "slug": "for-429-nights-i-ignored-my-wife-s-door-on-the-430th-i-heard-her-praying-for-me",
+      "canonicalSlug": "for-429-nights-i-ignored-my-wife-s-door-on-the-430th-i-heard-her-praying-for-me",
+      "routeSlug": "for-429-nights-i-ignored-my-wife-s-door-on-the-430th-i-heard-her-praying-for-me",
+      "title": "\"For 429 Nights, I Ignored My Wife's Door. On the 430th, I Heard Her Praying for Me.\"",
+      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/for-429-nights-i-ignored-my-wife-s-door-on-the-430th-i-heard-her-praying-for-me/",
+      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=for-429-nights-i-ignored-my-wife-s-door-on-the-430th-i-heard-her-praying-for-me",
+      "isAlias": false,
+      "hasCover": true,
+      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/for-429-nights-i-ignored-my-wife-s-door-on-the-430th-i-heard-her-praying-for-me/cover-d8627038ec189197.jpg",
+      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/878774d2-7f47-4c95-bd95-69b58b6ad11b-938565112_122140403426950353_1338652537420633526_n.jpg",
+      "coverWidth": 1200,
+      "coverHeight": 630,
+      "sourceWidth": 1086,
+      "sourceHeight": 1448
     },
     {
       "slug": "nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling",
