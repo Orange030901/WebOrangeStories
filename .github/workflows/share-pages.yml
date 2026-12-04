@@ -33,7 +33,9 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Generate all published story share pages from Supabase
+      - name: Install image processor
+        run: npm install --no-save sharp
+      - name: Generate all published story share pages and local social covers
         run: node scripts/generate-share-pages.mjs
       - name: Verify every generated share page
         run: node scripts/verify-share-pages.mjs .
@@ -74,3 +76,40 @@ jobs:
         if: steps.commit.outputs.changed == 'true' || github.event_name != 'schedule'
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify deployed pages and images using Facebook crawler user agent
+        if: steps.commit.outputs.changed == 'true' || github.event_name != 'schedule'
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs/promises';
+          const manifest=JSON.parse(await fs.readFile('s/share-manifest.json','utf8'));
+          const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+          async function get(url){
+            let last;
+            for(let attempt=0;attempt<8;attempt++){
+              try{
+                const response=await fetch(url,{headers:{'user-agent':'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)'}});
+                if(response.ok)return response;
+                last=new Error(url+' returned '+response.status);
+              }catch(error){last=error}
+              await sleep(5000);
+            }
+            throw last;
+          }
+          let checked=0;
+          for(const story of manifest.stories){
+            if(!story.hasCover)continue;
+            const page=await get(story.shareUrl);
+            const html=await page.text();
+            if(!html.includes('property="og:image"')||!html.includes(story.coverUrl))throw new Error('Deployed HTML missing expected og:image: '+story.shareUrl);
+            const image=await get(story.coverUrl);
+            const type=(image.headers.get('content-type')||'').toLowerCase();
+            if(!type.includes('image/jpeg'))throw new Error('Deployed social cover is not served as JPEG: '+story.coverUrl+' ('+type+')');
+            const bytes=Buffer.from(await image.arrayBuffer());
+            if(bytes.length<10000)throw new Error('Deployed social cover is unexpectedly small: '+story.coverUrl);
+            checked++;
+          }
+          if(!checked)throw new Error('No deployed cover images were checked.');
+          console.log('Public deployment check passed: '+checked+' pages and local JPEG covers fetched with facebookexternalhit user agent.');
+          NODE
