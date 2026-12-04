@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-NJN6VZHT');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Opening story — OrangeStories</title>
+  <script>
+  (function () {
+    "use strict";
+    var base = "/WebOrangeStories/";
+    var path = window.location.pathname || "";
+    var prefix = base + "s/";
+    if (path.indexOf(prefix) === 0) {
+      var rawSlug = path.slice(prefix.length).split("/")[0];
+      try {
+        var slug = decodeURIComponent(rawSlug);
+        if (slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+          var params = new URLSearchParams(window.location.search);
+          params.set("slug", slug);
+          window.location.replace(base + "story.html?" + params.toString());
+          return;
+        }
+      } catch (e) {}
+    }
+    window.location.replace(base);
+  })();
+  </script>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NJN6VZHT"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+  <main style="max-width:640px;margin:12vh auto;padding:24px;font:16px/1.6 system-ui,sans-serif">
+    <h1>Đang mở truyện…</h1>
+    <p>Nếu trang không tự chuyển, <a href="/WebOrangeStories/">hãy quay lại OrangeStories</a>.</p>
+  </main>
+</body>
+</html>
