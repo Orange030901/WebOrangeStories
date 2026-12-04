@@ -15,7 +15,7 @@ for(const story of manifest.stories){
   ["og:title",html.includes('property="og:title"')],
   ["og:description",html.includes('property="og:description"')],
   ["canonical URL",html.includes(story.shareUrl)],
-  ["reader destination",html.includes(story.readerUrl)]
+  ["reader destination",html.includes("id=\"reader\"")&&html.includes("assets/app.js")&&html.includes("history.replaceState")&&html.includes("encodeURIComponent("+JSON.stringify(story.canonicalSlug)+")")]
  ];
  if(story.hasCover){
   if(!story.coverUrl)throw new Error(story.slug+": manifest says cover exists but coverUrl is empty");
