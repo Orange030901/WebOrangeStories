@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T06:36:30.629Z",
+  "generatedAt": "2026-12-04T07:15:57.466Z",
   "count": 17,
   "stories": [
     {
@@ -10,13 +10,13 @@
       "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/you-ve-eaten-enough-now-go-clean-our-toilet-my-parents-laughed-until-they-learned-i-owned-60-of-his-company/",
       "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=you-ve-eaten-enough-now-go-clean-our-toilet-my-parents-laughed-until-they-learned-i-owned-60-of-his-company",
       "isAlias": false,
-      "hasCover": false,
-      "coverUrl": null,
-      "sourceCoverUrl": null,
-      "coverWidth": null,
-      "coverHeight": null,
-      "sourceWidth": null,
-      "sourceHeight": null
+      "hasCover": true,
+      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/you-ve-eaten-enough-now-go-clean-our-toilet-my-parents-laughed-until-they-learned-i-owned-60-of-his-company/cover-31a09c134715c997.jpg",
+      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/93259f68-db3d-4643-a3ec-801a8f296811-935699634_122139807452950353_1747589006128525274_n__1_.jpg",
+      "coverWidth": 1200,
+      "coverHeight": 630,
+      "sourceWidth": 1087,
+      "sourceHeight": 1447
     },
     {
       "slug": "my-ex-fiance-announced-he-was-marrying-my-sister-so-i-said-i-was-dating-chicago-s-deadliest-mafia-boss-then-a-voice-behind-me-whispered-you-started-dinner-without-me-sweetheart",
