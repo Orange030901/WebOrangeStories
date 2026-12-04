@@ -60,7 +60,14 @@ for(const post of posts){
   if(socialCover)await fs.writeFile(path.join(dir,socialCover.fileName),socialCover.bytes);
   const html=`<!doctype html>
 <!-- ORANGESTORIES_GENERATED_SHARE_PAGE -->
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-NJN6VZHT');</script>
+<!-- End Google Tag Manager --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} — OrangeStories</title><meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(shareUrl)}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="OrangeStories">
@@ -73,6 +80,10 @@ ${socialCover?`<meta property="og:image" content="${esc(coverUrl)}"><meta proper
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/dompurify@3.3.1/dist/purify.min.js"></script><script src="/WebOrangeStories/assets/supabase-config.js"></script><script defer src="/WebOrangeStories/assets/app.js?v=20261204-single-story-url"></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4077464206821075" crossorigin="anonymous"></script>
 </head><body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NJN6VZHT"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <header class="site-header"><div class="nav wrap"><a class="brand" href="/WebOrangeStories/"><span class="brand-mark">O</span> OrangeStories</a><button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button><nav id="mainNav"><a href="/WebOrangeStories/">Home</a><a href="/WebOrangeStories/#latest">Latest stories</a><a href="/WebOrangeStories/blog.html">Blog</a><a href="/WebOrangeStories/about.html">About</a><a href="/WebOrangeStories/contact.html">Contact</a></nav><button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">◐</button></div></header>
 <main class="wrap reader-wrap"><div id="reader"><div class="status-message">Loading story…</div></div></main>
 <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="/WebOrangeStories/"><span class="brand-mark">O</span> OrangeStories</a><div class="footer-links"><a href="/WebOrangeStories/privacy.html">Privacy</a><a href="/WebOrangeStories/terms.html">Terms</a><a href="/WebOrangeStories/contact.html">Contact</a></div><small>© <span id="year"></span> OrangeStories.</small></div></footer>
