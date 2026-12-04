@@ -6,6 +6,7 @@ on:
       - "scripts/generate-share-pages.mjs"
       - ".github/workflows/share-pages.yml"
       - "assets/supabase-config.js"
+      - "404.html"
   workflow_dispatch:
   schedule:
     - cron: "*/15 * * * *"
