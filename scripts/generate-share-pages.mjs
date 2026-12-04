@@ -68,8 +68,15 @@ for(const post of posts){
 <meta property="og:description" content="${esc(description)}">
 ${socialCover?`<meta property="og:image" content="${esc(coverUrl)}"><meta property="og:image:secure_url" content="${esc(coverUrl)}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(coverUrl)}">`:'<meta name="twitter:card" content="summary">'}
 <meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}">
-<script>const shareTarget=new URL(${JSON.stringify(readerUrl)});const chapter=new URLSearchParams(location.search).get("chapter");if(chapter&&/^[1-9][0-9]*$/.test(chapter))shareTarget.searchParams.set("chapter",chapter);location.replace(shareTarget.href);</script>
-</head><body><p>Opening <a href="${esc(readerUrl)}">${esc(title)}</a>…</p></body></html>`;
+<link rel="stylesheet" href="/WebOrangeStories/assets/styles.css?v=20261204-single-story-url">
+<script>history.replaceState(null,"",location.pathname+"?slug="+encodeURIComponent("CANONICAL_SLUG_PLACEHOLDER")+location.hash);</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/dompurify@3.3.1/dist/purify.min.js"></script><script src="/WebOrangeStories/assets/supabase-config.js"></script><script defer src="/WebOrangeStories/assets/app.js?v=20261204-single-story-url"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4077464206821075" crossorigin="anonymous"></script>
+</head><body>
+<header class="site-header"><div class="nav wrap"><a class="brand" href="/WebOrangeStories/"><span class="brand-mark">O</span> OrangeStories</a><button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button><nav id="mainNav"><a href="/WebOrangeStories/">Home</a><a href="/WebOrangeStories/#latest">Latest stories</a><a href="/WebOrangeStories/blog.html">Blog</a><a href="/WebOrangeStories/about.html">About</a><a href="/WebOrangeStories/contact.html">Contact</a></nav><button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">◐</button></div></header>
+<main class="wrap reader-wrap"><div id="reader"><div class="status-message">Loading story…</div></div></main>
+<footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="/WebOrangeStories/"><span class="brand-mark">O</span> OrangeStories</a><div class="footer-links"><a href="/WebOrangeStories/privacy.html">Privacy</a><a href="/WebOrangeStories/terms.html">Terms</a><a href="/WebOrangeStories/contact.html">Contact</a></div><small>© <span id="year"></span> OrangeStories.</small></div></footer>
+</body></html>`;
   await fs.writeFile(path.join(dir,"index.html"),html,"utf8");
   manifest.push({slug:routeSourceSlug,canonicalSlug,routeSlug,title,shareUrl,readerUrl,isAlias:routeSourceSlug!==canonicalSlug,hasCover:!!socialCover,coverUrl:coverUrl||null,sourceCoverUrl:sourceImage||null,coverWidth:socialCover?.width||null,coverHeight:socialCover?.height||null,sourceWidth:socialCover?.sourceWidth||null,sourceHeight:socialCover?.sourceHeight||null});
  }
