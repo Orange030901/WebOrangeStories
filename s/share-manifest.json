@@ -1,7 +1,39 @@
 {
-  "generatedAt": "2026-12-06T02:39:28.898Z",
-  "count": 22,
+  "generatedAt": "2026-12-06T03:39:11.579Z",
+  "count": 24,
   "stories": [
+    {
+      "slug": "your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
+      "canonicalSlug": "your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
+      "routeSlug": "your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
+      "title": "\"Your Twins Are Doing Beautifully, Mr. Mitchell.\" I Had No Idea I Was a Father.",
+      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father/",
+      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
+      "isAlias": false,
+      "hasCover": true,
+      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father/cover-0bcc7cc00262a4cb.jpg",
+      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/b28475ca-56c5-4978-ae60-515df25a4953-939768959_122136888909364479_7508177163140126320_n.jpg",
+      "coverWidth": 1200,
+      "coverHeight": 630,
+      "sourceWidth": 1122,
+      "sourceHeight": 1402
+    },
+    {
+      "slug": "his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call",
+      "canonicalSlug": "his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call",
+      "routeSlug": "his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call",
+      "title": "\"His Secretary Sneered, 'His Wife and Son Are Already Inside.' I Covered My Daughter's Ears and Made One Call.\"",
+      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call/",
+      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call",
+      "isAlias": false,
+      "hasCover": true,
+      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call/cover-b9b8f06c972e695c.jpg",
+      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/75099c7e-a31d-4cff-9b65-328b6b531c8d-935740550_122140798166950353_5815030320634500353_n.jpg",
+      "coverWidth": 1200,
+      "coverHeight": 630,
+      "sourceWidth": 1086,
+      "sourceHeight": 1448
+    },
     {
       "slug": "he-walked-past-his-newborn-triplets-without-a-glance-then-demanded-the-house-i-said-absolutely",
       "canonicalSlug": "he-walked-past-his-newborn-triplets-without-a-glance-then-demanded-the-house-i-said-absolutely",
