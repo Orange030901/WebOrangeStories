@@ -1,7 +1,23 @@
 {
-  "generatedAt": "2026-12-07T19:59:28.429Z",
+  "generatedAt": "2026-12-07T20:55:49.597Z",
   "count": 26,
   "stories": [
+    {
+      "slug": "your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
+      "canonicalSlug": "your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
+      "routeSlug": "your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
+      "title": "\"Your Twins Are Doing Beautifully, Mr. Mitchell.\" I Had No Idea I Was a Father.",
+      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father/",
+      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
+      "isAlias": false,
+      "hasCover": true,
+      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father/cover-0bcc7cc00262a4cb.jpg",
+      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/b28475ca-56c5-4978-ae60-515df25a4953-939768959_122136888909364479_7508177163140126320_n.jpg",
+      "coverWidth": 1200,
+      "coverHeight": 630,
+      "sourceWidth": 1122,
+      "sourceHeight": 1402
+    },
     {
       "slug": "nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling",
       "canonicalSlug": "nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling",
@@ -49,22 +65,6 @@
       "coverHeight": 630,
       "sourceWidth": 1086,
       "sourceHeight": 1448
-    },
-    {
-      "slug": "your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
-      "canonicalSlug": "your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
-      "routeSlug": "your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
-      "title": "\"Your Twins Are Doing Beautifully, Mr. Mitchell.\" I Had No Idea I Was a Father.",
-      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father/",
-      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
-      "isAlias": false,
-      "hasCover": true,
-      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father/cover-0bcc7cc00262a4cb.jpg",
-      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/b28475ca-56c5-4978-ae60-515df25a4953-939768959_122136888909364479_7508177163140126320_n.jpg",
-      "coverWidth": 1200,
-      "coverHeight": 630,
-      "sourceWidth": 1122,
-      "sourceHeight": 1402
     },
     {
       "slug": "let-the-ocean-swallow-the-stupid-woman-i-heard-my-husband-plot-my-murder-on-our-honeymoon-cruise",
