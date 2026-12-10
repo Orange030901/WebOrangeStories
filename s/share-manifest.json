@@ -1,23 +1,7 @@
 {
-  "generatedAt": "2026-12-10T20:27:08.393Z",
+  "generatedAt": "2026-12-10T21:49:49.934Z",
   "count": 26,
   "stories": [
-    {
-      "slug": "his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call",
-      "canonicalSlug": "his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call",
-      "routeSlug": "his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call",
-      "title": "\"His Secretary Sneered, 'His Wife and Son Are Already Inside.' I Covered My Daughter's Ears and Made One Call.\"",
-      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call/",
-      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call",
-      "isAlias": false,
-      "hasCover": true,
-      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call/cover-b9b8f06c972e695c.jpg",
-      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/75099c7e-a31d-4cff-9b65-328b6b531c8d-935740550_122140798166950353_5815030320634500353_n.jpg",
-      "coverWidth": 1200,
-      "coverHeight": 630,
-      "sourceWidth": 1086,
-      "sourceHeight": 1448
-    },
     {
       "slug": "your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
       "canonicalSlug": "your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
@@ -35,22 +19,6 @@
       "sourceHeight": 1402
     },
     {
-      "slug": "take-the-bus-with-the-kid-my-husband-said-packing-the-car-with-gifts-for-his-family-i-smiled-took-my-son-s-hand-and-disappeared-what-he-discovered-that-night-shattered-his-whole-family",
-      "canonicalSlug": "take-the-bus-with-the-kid-my-husband-said-packing-the-car-with-gifts-for-his-family-i-smiled-took-my-son-s-hand-and-disappeared-what-he-discovered-that-night-shattered-his-whole-family",
-      "routeSlug": "take-the-bus-with-the-kid-my-husband-said-packing-the-car-with-gifts-for-his-family-i-smiled-took-my-son-s-hand-and-disappeared-what-he-discovered-that-night-sh-qizrgm",
-      "title": "\"TAKE THE BUS WITH THE KID,\" MY HUSBAND SAID, PACKING THE CAR WITH GIFTS FOR HIS FAMILY. I SMILED, TOOK MY SON'S HAND, AND DISAPPEARED. WHAT HE DISCOVERED THAT NIGHT SHATTERED HIS WHOLE FAMILY.",
-      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/take-the-bus-with-the-kid-my-husband-said-packing-the-car-with-gifts-for-his-family-i-smiled-took-my-son-s-hand-and-disappeared-what-he-discovered-that-night-sh-qizrgm/",
-      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=take-the-bus-with-the-kid-my-husband-said-packing-the-car-with-gifts-for-his-family-i-smiled-took-my-son-s-hand-and-disappeared-what-he-discovered-that-night-shattered-his-whole-family",
-      "isAlias": false,
-      "hasCover": true,
-      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/take-the-bus-with-the-kid-my-husband-said-packing-the-car-with-gifts-for-his-family-i-smiled-took-my-son-s-hand-and-disappeared-what-he-discovered-that-night-sh-qizrgm/cover-36e7a56b8cfbbf47.jpg",
-      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/8737a406-400c-4ea0-8a13-a0156356df66-925736828_122140663838950353_5491785113434773351_n.jpg",
-      "coverWidth": 1200,
-      "coverHeight": 630,
-      "sourceWidth": 1086,
-      "sourceHeight": 1448
-    },
-    {
       "slug": "let-the-ocean-swallow-the-stupid-woman-i-heard-my-husband-plot-my-murder-on-our-honeymoon-cruise",
       "canonicalSlug": "let-the-ocean-swallow-the-stupid-woman-i-heard-my-husband-plot-my-murder-on-our-honeymoon-cruise",
       "routeSlug": "let-the-ocean-swallow-the-stupid-woman-i-heard-my-husband-plot-my-murder-on-our-honeymoon-cruise",
@@ -65,6 +33,54 @@
       "coverHeight": 630,
       "sourceWidth": 1122,
       "sourceHeight": 1402
+    },
+    {
+      "slug": "at-2-am-i-dragged-my-stitched-body-to-the-nursery-and-discovered-my-husband-had-swapped-our-babies",
+      "canonicalSlug": "at-2-am-i-dragged-my-stitched-body-to-the-nursery-and-discovered-my-husband-had-swapped-our-babies",
+      "routeSlug": "at-2-am-i-dragged-my-stitched-body-to-the-nursery-and-discovered-my-husband-had-swapped-our-babies",
+      "title": "\"At 2 AM, I Dragged My Stitched Body to the Nursery and Discovered My Husband Had Swapped Our Babies.\"",
+      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/at-2-am-i-dragged-my-stitched-body-to-the-nursery-and-discovered-my-husband-had-swapped-our-babies/",
+      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=at-2-am-i-dragged-my-stitched-body-to-the-nursery-and-discovered-my-husband-had-swapped-our-babies",
+      "isAlias": false,
+      "hasCover": true,
+      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/at-2-am-i-dragged-my-stitched-body-to-the-nursery-and-discovered-my-husband-had-swapped-our-babies/cover-942958a14e3764c5.jpg",
+      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/c40cdd0c-c22f-4a2b-b939-95185eabdecc-04aa5426-70c2-408e-ab59-e57c89f4ec67.png",
+      "coverWidth": 1200,
+      "coverHeight": 630,
+      "sourceWidth": 456,
+      "sourceHeight": 642
+    },
+    {
+      "slug": "his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call",
+      "canonicalSlug": "his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call",
+      "routeSlug": "his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call",
+      "title": "\"His Secretary Sneered, 'His Wife and Son Are Already Inside.' I Covered My Daughter's Ears and Made One Call.\"",
+      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call/",
+      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call",
+      "isAlias": false,
+      "hasCover": true,
+      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call/cover-b9b8f06c972e695c.jpg",
+      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/75099c7e-a31d-4cff-9b65-328b6b531c8d-935740550_122140798166950353_5815030320634500353_n.jpg",
+      "coverWidth": 1200,
+      "coverHeight": 630,
+      "sourceWidth": 1086,
+      "sourceHeight": 1448
+    },
+    {
+      "slug": "take-the-bus-with-the-kid-my-husband-said-packing-the-car-with-gifts-for-his-family-i-smiled-took-my-son-s-hand-and-disappeared-what-he-discovered-that-night-shattered-his-whole-family",
+      "canonicalSlug": "take-the-bus-with-the-kid-my-husband-said-packing-the-car-with-gifts-for-his-family-i-smiled-took-my-son-s-hand-and-disappeared-what-he-discovered-that-night-shattered-his-whole-family",
+      "routeSlug": "take-the-bus-with-the-kid-my-husband-said-packing-the-car-with-gifts-for-his-family-i-smiled-took-my-son-s-hand-and-disappeared-what-he-discovered-that-night-sh-qizrgm",
+      "title": "\"TAKE THE BUS WITH THE KID,\" MY HUSBAND SAID, PACKING THE CAR WITH GIFTS FOR HIS FAMILY. I SMILED, TOOK MY SON'S HAND, AND DISAPPEARED. WHAT HE DISCOVERED THAT NIGHT SHATTERED HIS WHOLE FAMILY.",
+      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/take-the-bus-with-the-kid-my-husband-said-packing-the-car-with-gifts-for-his-family-i-smiled-took-my-son-s-hand-and-disappeared-what-he-discovered-that-night-sh-qizrgm/",
+      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=take-the-bus-with-the-kid-my-husband-said-packing-the-car-with-gifts-for-his-family-i-smiled-took-my-son-s-hand-and-disappeared-what-he-discovered-that-night-shattered-his-whole-family",
+      "isAlias": false,
+      "hasCover": true,
+      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/take-the-bus-with-the-kid-my-husband-said-packing-the-car-with-gifts-for-his-family-i-smiled-took-my-son-s-hand-and-disappeared-what-he-discovered-that-night-sh-qizrgm/cover-36e7a56b8cfbbf47.jpg",
+      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/8737a406-400c-4ea0-8a13-a0156356df66-925736828_122140663838950353_5491785113434773351_n.jpg",
+      "coverWidth": 1200,
+      "coverHeight": 630,
+      "sourceWidth": 1086,
+      "sourceHeight": 1448
     },
     {
       "slug": "nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling",
@@ -145,22 +161,6 @@
       "coverHeight": 630,
       "sourceWidth": 1086,
       "sourceHeight": 1448
-    },
-    {
-      "slug": "at-2-am-i-dragged-my-stitched-body-to-the-nursery-and-discovered-my-husband-had-swapped-our-babies",
-      "canonicalSlug": "at-2-am-i-dragged-my-stitched-body-to-the-nursery-and-discovered-my-husband-had-swapped-our-babies",
-      "routeSlug": "at-2-am-i-dragged-my-stitched-body-to-the-nursery-and-discovered-my-husband-had-swapped-our-babies",
-      "title": "\"At 2 AM, I Dragged My Stitched Body to the Nursery and Discovered My Husband Had Swapped Our Babies.\"",
-      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/at-2-am-i-dragged-my-stitched-body-to-the-nursery-and-discovered-my-husband-had-swapped-our-babies/",
-      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=at-2-am-i-dragged-my-stitched-body-to-the-nursery-and-discovered-my-husband-had-swapped-our-babies",
-      "isAlias": false,
-      "hasCover": true,
-      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/at-2-am-i-dragged-my-stitched-body-to-the-nursery-and-discovered-my-husband-had-swapped-our-babies/cover-942958a14e3764c5.jpg",
-      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/c40cdd0c-c22f-4a2b-b939-95185eabdecc-04aa5426-70c2-408e-ab59-e57c89f4ec67.png",
-      "coverWidth": 1200,
-      "coverHeight": 630,
-      "sourceWidth": 456,
-      "sourceHeight": 642
     },
     {
       "slug": "i-froze-every-card-my-husband-owned-while-my-daughter-fought-for-her-life-in-the-icu",
