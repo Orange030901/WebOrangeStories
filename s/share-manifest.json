@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T17:43:39.993Z",
+  "generatedAt": "2026-12-10T18:58:23.553Z",
   "count": 26,
   "stories": [
     {
@@ -33,6 +33,22 @@
       "coverHeight": 630,
       "sourceWidth": 1086,
       "sourceHeight": 1448
+    },
+    {
+      "slug": "let-the-ocean-swallow-the-stupid-woman-i-heard-my-husband-plot-my-murder-on-our-honeymoon-cruise",
+      "canonicalSlug": "let-the-ocean-swallow-the-stupid-woman-i-heard-my-husband-plot-my-murder-on-our-honeymoon-cruise",
+      "routeSlug": "let-the-ocean-swallow-the-stupid-woman-i-heard-my-husband-plot-my-murder-on-our-honeymoon-cruise",
+      "title": "\"Let the ocean swallow the stupid woman.\" I Heard My Husband Plot My Murder on Our Honeymoon Cruise",
+      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/let-the-ocean-swallow-the-stupid-woman-i-heard-my-husband-plot-my-murder-on-our-honeymoon-cruise/",
+      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=let-the-ocean-swallow-the-stupid-woman-i-heard-my-husband-plot-my-murder-on-our-honeymoon-cruise",
+      "isAlias": false,
+      "hasCover": true,
+      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/let-the-ocean-swallow-the-stupid-woman-i-heard-my-husband-plot-my-murder-on-our-honeymoon-cruise/cover-f1a07da78b2b0eed.jpg",
+      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/1730f8f6-b353-44d7-991b-d20959e99f8e-932400579_122132888169313759_1665349609498791054_n.jpg",
+      "coverWidth": 1200,
+      "coverHeight": 630,
+      "sourceWidth": 1122,
+      "sourceHeight": 1402
     },
     {
       "slug": "nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling",
@@ -113,22 +129,6 @@
       "coverHeight": 630,
       "sourceWidth": 1086,
       "sourceHeight": 1448
-    },
-    {
-      "slug": "let-the-ocean-swallow-the-stupid-woman-i-heard-my-husband-plot-my-murder-on-our-honeymoon-cruise",
-      "canonicalSlug": "let-the-ocean-swallow-the-stupid-woman-i-heard-my-husband-plot-my-murder-on-our-honeymoon-cruise",
-      "routeSlug": "let-the-ocean-swallow-the-stupid-woman-i-heard-my-husband-plot-my-murder-on-our-honeymoon-cruise",
-      "title": "\"Let the ocean swallow the stupid woman.\" I Heard My Husband Plot My Murder on Our Honeymoon Cruise",
-      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/let-the-ocean-swallow-the-stupid-woman-i-heard-my-husband-plot-my-murder-on-our-honeymoon-cruise/",
-      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=let-the-ocean-swallow-the-stupid-woman-i-heard-my-husband-plot-my-murder-on-our-honeymoon-cruise",
-      "isAlias": false,
-      "hasCover": true,
-      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/let-the-ocean-swallow-the-stupid-woman-i-heard-my-husband-plot-my-murder-on-our-honeymoon-cruise/cover-f1a07da78b2b0eed.jpg",
-      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/1730f8f6-b353-44d7-991b-d20959e99f8e-932400579_122132888169313759_1665349609498791054_n.jpg",
-      "coverWidth": 1200,
-      "coverHeight": 630,
-      "sourceWidth": 1122,
-      "sourceHeight": 1402
     },
     {
       "slug": "his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call",
