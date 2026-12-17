@@ -1,7 +1,23 @@
 {
-  "generatedAt": "2026-12-17T08:17:42.673Z",
+  "generatedAt": "2026-12-17T09:10:26.736Z",
   "count": 26,
   "stories": [
+    {
+      "slug": "he-walked-past-his-newborn-triplets-without-a-glance-then-demanded-the-house-i-said-absolutely",
+      "canonicalSlug": "he-walked-past-his-newborn-triplets-without-a-glance-then-demanded-the-house-i-said-absolutely",
+      "routeSlug": "he-walked-past-his-newborn-triplets-without-a-glance-then-demanded-the-house-i-said-absolutely",
+      "title": "He Walked Past His Newborn Triplets Without a Glance, Then Demanded the House. I Said “Absolutely.”",
+      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/he-walked-past-his-newborn-triplets-without-a-glance-then-demanded-the-house-i-said-absolutely/",
+      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=he-walked-past-his-newborn-triplets-without-a-glance-then-demanded-the-house-i-said-absolutely",
+      "isAlias": false,
+      "hasCover": true,
+      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/he-walked-past-his-newborn-triplets-without-a-glance-then-demanded-the-house-i-said-absolutely/cover-4b64a3db347c1680.jpg",
+      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/4e2fca7d-226a-4f06-8bee-0a65b1898621-825286712_122133555944950353_1944509731517209013_n.jpg",
+      "coverWidth": 1200,
+      "coverHeight": 630,
+      "sourceWidth": 1200,
+      "sourceHeight": 1600
+    },
     {
       "slug": "your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
       "canonicalSlug": "your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
@@ -145,22 +161,6 @@
       "coverHeight": 630,
       "sourceWidth": 465,
       "sourceHeight": 606
-    },
-    {
-      "slug": "he-walked-past-his-newborn-triplets-without-a-glance-then-demanded-the-house-i-said-absolutely",
-      "canonicalSlug": "he-walked-past-his-newborn-triplets-without-a-glance-then-demanded-the-house-i-said-absolutely",
-      "routeSlug": "he-walked-past-his-newborn-triplets-without-a-glance-then-demanded-the-house-i-said-absolutely",
-      "title": "He Walked Past His Newborn Triplets Without a Glance, Then Demanded the House. I Said “Absolutely.”",
-      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/he-walked-past-his-newborn-triplets-without-a-glance-then-demanded-the-house-i-said-absolutely/",
-      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=he-walked-past-his-newborn-triplets-without-a-glance-then-demanded-the-house-i-said-absolutely",
-      "isAlias": false,
-      "hasCover": true,
-      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/he-walked-past-his-newborn-triplets-without-a-glance-then-demanded-the-house-i-said-absolutely/cover-4b64a3db347c1680.jpg",
-      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/4e2fca7d-226a-4f06-8bee-0a65b1898621-825286712_122133555944950353_1944509731517209013_n.jpg",
-      "coverWidth": 1200,
-      "coverHeight": 630,
-      "sourceWidth": 1200,
-      "sourceHeight": 1600
     },
     {
       "slug": "i-froze-every-card-my-husband-owned-while-my-daughter-fought-for-her-life-in-the-icu",
