@@ -1,23 +1,7 @@
 {
-  "generatedAt": "2026-12-31T01:55:20.551Z",
+  "generatedAt": "2026-12-31T02:42:54.951Z",
   "count": 26,
   "stories": [
-    {
-      "slug": "nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling",
-      "canonicalSlug": "nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling",
-      "routeSlug": "nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling",
-      "title": "\"Nothing worth wasting Mr. Moretti's time over.\" I Left Him A USB Drive, and the Most Powerful Man in Chicago Started Trembling.",
-      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling/",
-      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling",
-      "isAlias": false,
-      "hasCover": true,
-      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling/cover-617fb7a0a069893d.jpg",
-      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/59c7d3a5-76ad-4869-b61c-3694d6528de8-29313f21-86f1-4c1d-aaca-a8e7cad8a36f.png",
-      "coverWidth": 1200,
-      "coverHeight": 630,
-      "sourceWidth": 465,
-      "sourceHeight": 606
-    },
     {
       "slug": "your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
       "canonicalSlug": "your-twins-are-doing-beautifully-mr-mitchell-i-had-no-idea-i-was-a-father",
@@ -33,6 +17,22 @@
       "coverHeight": 630,
       "sourceWidth": 1122,
       "sourceHeight": 1402
+    },
+    {
+      "slug": "nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling",
+      "canonicalSlug": "nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling",
+      "routeSlug": "nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling",
+      "title": "\"Nothing worth wasting Mr. Moretti's time over.\" I Left Him A USB Drive, and the Most Powerful Man in Chicago Started Trembling.",
+      "shareUrl": "https://orange030901.github.io/WebOrangeStories/s/nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling/",
+      "readerUrl": "https://orange030901.github.io/WebOrangeStories/story.html?slug=nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling",
+      "isAlias": false,
+      "hasCover": true,
+      "coverUrl": "https://orange030901.github.io/WebOrangeStories/s/nothing-worth-wasting-mr-moretti-s-time-over-i-left-him-a-usb-drive-and-the-most-powerful-man-in-chicago-started-trembling/cover-617fb7a0a069893d.jpg",
+      "sourceCoverUrl": "https://lwrvjzaichaowsfhdnma.supabase.co/storage/v1/object/public/cms-media/5eb88455-2786-4e58-a52c-87ae57ebffbc/59c7d3a5-76ad-4869-b61c-3694d6528de8-29313f21-86f1-4c1d-aaca-a8e7cad8a36f.png",
+      "coverWidth": 1200,
+      "coverHeight": 630,
+      "sourceWidth": 465,
+      "sourceHeight": 606
     },
     {
       "slug": "his-secretary-sneered-his-wife-and-son-are-already-inside-i-covered-my-daughter-s-ears-and-made-one-call",
